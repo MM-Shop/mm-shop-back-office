@@ -1,17 +1,21 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Modal, Space, Table, Typography } from 'antd';
+import { Button, Modal, Space, Table, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  useProductGroups,
-  useCreateProductGroup,
-  useUpdateProductGroup,
-  useDeleteProductGroup,
-} from '@/hooks/useProductGroups';
-import { useCategories } from '@/hooks/useCategories';
-import { useCriteria } from '@/hooks/useCriteria';
+  useGetProductGroupsQuery,
+  useCreateProductGroupMutation,
+  useUpdateProductGroupMutation,
+  useDeleteProductGroupMutation,
+} from '@/store/api/productGroupsApi';
+import { useGetCategoriesQuery } from '@/store/api/categoriesApi';
+import { useGetCriteriaQuery } from '@/store/api/criteriaApi';
 import ProductGroupFormModal from '@/components/productGroups/ProductGroupFormModal';
-import type { ProductGroup } from '@/types/productGroup';
+import type {
+  ProductGroup,
+  CreateProductGroupRequest,
+  UpdateProductGroupRequest,
+} from '@/types/productGroup';
 import type { CategoryTreeNode } from '@/types/category';
 
 function flattenCategories(nodes: CategoryTreeNode[]): Map<string, string> {
@@ -28,12 +32,12 @@ function flattenCategories(nodes: CategoryTreeNode[]): Map<string, string> {
 
 export default function ProductGroupsPage() {
   const navigate = useNavigate();
-  const { data: groups = [], isLoading } = useProductGroups();
-  const { data: categories = [] } = useCategories();
-  const { data: criteria = [] } = useCriteria();
-  const createMutation = useCreateProductGroup();
-  const updateMutation = useUpdateProductGroup();
-  const deleteMutation = useDeleteProductGroup();
+  const { data: groups = [], isLoading } = useGetProductGroupsQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
+  const { data: criteria = [] } = useGetCriteriaQuery();
+  const [createGroup, { isLoading: isCreating }] = useCreateProductGroupMutation();
+  const [updateGroup, { isLoading: isUpdating }] = useUpdateProductGroupMutation();
+  const [deleteGroup] = useDeleteProductGroupMutation();
 
   const categoryMap = useMemo(() => flattenCategories(categories), [categories]);
 
@@ -50,14 +54,21 @@ export default function ProductGroupsPage() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (values: Record<string, unknown>) => {
-    if (editing) {
-      updateMutation.mutate(
-        { id: editing.id, data: values },
-        { onSuccess: () => setModalOpen(false) },
-      );
-    } else {
-      createMutation.mutate(values as never, { onSuccess: () => setModalOpen(false) });
+  const handleSubmit = async (values: Record<string, unknown>) => {
+    try {
+      if (editing) {
+        await updateGroup({
+          id: editing.id,
+          data: values as UpdateProductGroupRequest,
+        }).unwrap();
+        message.success('Product group updated');
+      } else {
+        await createGroup(values as unknown as CreateProductGroupRequest).unwrap();
+        message.success('Product group created');
+      }
+      setModalOpen(false);
+    } catch {
+      message.error(editing ? 'Failed to update product group' : 'Failed to create product group');
     }
   };
 
@@ -67,7 +78,14 @@ export default function ProductGroupsPage() {
       content: 'This will also delete all products in this group.',
       okText: 'Delete',
       okButtonProps: { danger: true },
-      onOk: () => deleteMutation.mutateAsync(id),
+      onOk: async () => {
+        try {
+          await deleteGroup(id).unwrap();
+          message.success('Product group deleted');
+        } catch {
+          message.error('Failed to delete product group');
+        }
+      },
     });
   };
 
@@ -122,7 +140,7 @@ export default function ProductGroupsPage() {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onSubmit={handleSubmit}
-        loading={createMutation.isPending || updateMutation.isPending}
+        loading={isCreating || isUpdating}
         initialValues={
           editing
             ? {

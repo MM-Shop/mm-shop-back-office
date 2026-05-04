@@ -1,21 +1,25 @@
 import { useState } from 'react';
-import { Button, Modal, Space, Table, Tag, Typography } from 'antd';
+import { Button, Modal, Space, Table, Tag, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import {
-  useAdminUsers,
-  useCreateAdminUser,
-  useUpdateAdminUser,
-  useDeleteAdminUser,
-} from '@/hooks/useAdminUsers';
+  useGetAdminUsersQuery,
+  useCreateAdminUserMutation,
+  useUpdateAdminUserMutation,
+  useDeleteAdminUserMutation,
+} from '@/store/api/adminUsersApi';
 import AdminUserFormModal from '@/components/adminUsers/AdminUserFormModal';
-import type { AdminUser } from '@/types/adminUser';
+import type {
+  AdminUser,
+  CreateAdminUserRequest,
+  UpdateAdminUserRequest,
+} from '@/types/adminUser';
 
 export default function AdminUsersPage() {
-  const { data: users = [], isLoading } = useAdminUsers();
-  const createMutation = useCreateAdminUser();
-  const updateMutation = useUpdateAdminUser();
-  const deleteMutation = useDeleteAdminUser();
+  const { data: users = [], isLoading } = useGetAdminUsersQuery();
+  const [createUser, { isLoading: isCreating }] = useCreateAdminUserMutation();
+  const [updateUser, { isLoading: isUpdating }] = useUpdateAdminUserMutation();
+  const [deleteUser] = useDeleteAdminUserMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminUser | null>(null);
@@ -30,19 +34,26 @@ export default function AdminUsersPage() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (values: Record<string, unknown>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     const data = { ...values };
     if (editing && !data.password) {
       delete data.password;
     }
 
-    if (editing) {
-      updateMutation.mutate(
-        { id: editing.id, data },
-        { onSuccess: () => setModalOpen(false) },
-      );
-    } else {
-      createMutation.mutate(data as never, { onSuccess: () => setModalOpen(false) });
+    try {
+      if (editing) {
+        await updateUser({
+          id: editing.id,
+          data: data as UpdateAdminUserRequest,
+        }).unwrap();
+        message.success('User updated');
+      } else {
+        await createUser(data as unknown as CreateAdminUserRequest).unwrap();
+        message.success('User created');
+      }
+      setModalOpen(false);
+    } catch {
+      message.error(editing ? 'Failed to update user' : 'Failed to create user');
     }
   };
 
@@ -52,7 +63,14 @@ export default function AdminUsersPage() {
       content: 'This action cannot be undone.',
       okText: 'Delete',
       okButtonProps: { danger: true },
-      onOk: () => deleteMutation.mutateAsync(id),
+      onOk: async () => {
+        try {
+          await deleteUser(id).unwrap();
+          message.success('User deleted');
+        } catch {
+          message.error('Failed to delete user');
+        }
+      },
     });
   };
 
@@ -104,7 +122,7 @@ export default function AdminUsersPage() {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onSubmit={handleSubmit}
-        loading={createMutation.isPending || updateMutation.isPending}
+        loading={isCreating || isUpdating}
         initialValues={
           editing
             ? {

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { authApi } from '@/api/auth';
+import { store } from '@/store';
+import { apiSlice } from '@/store/api/apiSlice';
 import type { AuthUser } from '@/types/auth';
 
 interface AuthContextValue {
@@ -40,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     localStorage.removeItem('mm_admin_token');
     localStorage.removeItem('mm_admin_user');
+    store.dispatch(apiSlice.util.resetApiState());
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {

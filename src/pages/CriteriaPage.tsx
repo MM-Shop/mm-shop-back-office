@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { Button, Modal, Space, Table, Tag, Typography } from 'antd';
+import { Button, Modal, Space, Table, Tag, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  useCriteria,
-  useCreateCriteria,
-  useUpdateCriteria,
-  useDeleteCriteria,
-} from '@/hooks/useCriteria';
+  useGetCriteriaQuery,
+  useCreateCriteriaMutation,
+  useUpdateCriteriaMutation,
+  useDeleteCriteriaMutation,
+} from '@/store/api/criteriaApi';
 import CriteriaFormModal from '@/components/criteria/CriteriaFormModal';
-import type { CriteriaDefinition } from '@/types/criteria';
+import type {
+  CriteriaDefinition,
+  CreateCriteriaRequest,
+  UpdateCriteriaRequest,
+} from '@/types/criteria';
 
 const typeColors: Record<string, string> = {
   string: 'blue',
@@ -18,10 +22,10 @@ const typeColors: Record<string, string> = {
 };
 
 export default function CriteriaPage() {
-  const { data: criteria = [], isLoading } = useCriteria();
-  const createMutation = useCreateCriteria();
-  const updateMutation = useUpdateCriteria();
-  const deleteMutation = useDeleteCriteria();
+  const { data: criteria = [], isLoading } = useGetCriteriaQuery();
+  const [createCriteria, { isLoading: isCreating }] = useCreateCriteriaMutation();
+  const [updateCriteria, { isLoading: isUpdating }] = useUpdateCriteriaMutation();
+  const [deleteCriteria] = useDeleteCriteriaMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CriteriaDefinition | null>(null);
@@ -36,14 +40,21 @@ export default function CriteriaPage() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (values: Record<string, unknown>) => {
-    if (editing) {
-      updateMutation.mutate(
-        { id: editing.id, data: values },
-        { onSuccess: () => setModalOpen(false) },
-      );
-    } else {
-      createMutation.mutate(values as never, { onSuccess: () => setModalOpen(false) });
+  const handleSubmit = async (values: Record<string, unknown>) => {
+    try {
+      if (editing) {
+        await updateCriteria({
+          id: editing.id,
+          data: values as UpdateCriteriaRequest,
+        }).unwrap();
+        message.success('Criteria updated');
+      } else {
+        await createCriteria(values as unknown as CreateCriteriaRequest).unwrap();
+        message.success('Criteria created');
+      }
+      setModalOpen(false);
+    } catch {
+      message.error(editing ? 'Failed to update criteria' : 'Failed to create criteria');
     }
   };
 
@@ -53,7 +64,14 @@ export default function CriteriaPage() {
       content: 'This action cannot be undone.',
       okText: 'Delete',
       okButtonProps: { danger: true },
-      onOk: () => deleteMutation.mutateAsync(id),
+      onOk: async () => {
+        try {
+          await deleteCriteria(id).unwrap();
+          message.success('Criteria deleted');
+        } catch {
+          message.error('Failed to delete criteria');
+        }
+      },
     });
   };
 
@@ -102,7 +120,7 @@ export default function CriteriaPage() {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onSubmit={handleSubmit}
-        loading={createMutation.isPending || updateMutation.isPending}
+        loading={isCreating || isUpdating}
         initialValues={
           editing
             ? {
