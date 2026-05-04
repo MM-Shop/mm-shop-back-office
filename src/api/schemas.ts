@@ -1,0 +1,97 @@
+import { z } from 'zod';
+
+// Slug regex per the storefront contract: lowercase letters, digits, hyphens.
+export const slugSchema = z
+  .string()
+  .min(2, 'Min 2 characters')
+  .max(60, 'Max 60 characters')
+  .regex(/^[a-z0-9-]+$/, 'Lowercase letters, digits, and dashes only');
+
+// --- Category form ---
+export const categoryFormSchema = z.object({
+  name: z.string().min(2, 'Min 2 characters').max(60, 'Max 60 characters'),
+  slug: slugSchema,
+  parentId: z.string().nullable().optional(),
+  sortOrder: z.number().int().min(0, 'Must be ≥ 0'),
+});
+export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
+
+// --- Criterion form ---
+export const valueTypeSchema = z.enum(['string', 'number', 'color', 'boolean']);
+
+export const colorValueRowSchema = z.object({
+  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use 6-digit hex (e.g. #c8553d)'),
+  label: z.string().min(1, 'Required').max(40, 'Max 40 characters'),
+});
+
+export const criterionFormSchema = z
+  .object({
+    name: z.string().min(2, 'Min 2 characters').max(40, 'Max 40 characters'),
+    slug: slugSchema,
+    valueType: valueTypeSchema,
+    sortOrder: z.number().int().min(0),
+    // Per-type config — all optional in the schema; we cross-validate in superRefine.
+    colorValues: z.array(colorValueRowSchema).optional(),
+    stringOptions: z.array(z.string().min(1)).optional(),
+    stringAllowFreeform: z.boolean().optional(),
+    numberUnit: z.string().max(8, 'Max 8 characters').optional(),
+    numberPresets: z.array(z.number()).optional(),
+    numberMin: z.number().optional(),
+    numberMax: z.number().optional(),
+    numberStep: z.number().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.valueType === 'color' && (!v.colorValues || v.colorValues.length === 0)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['colorValues'],
+        message: 'Add at least one colour',
+      });
+    }
+    if (v.valueType === 'string' && !v.stringAllowFreeform && (!v.stringOptions || v.stringOptions.length === 0)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stringOptions'],
+        message: 'Add at least one value or enable free-form',
+      });
+    }
+  });
+export type CriterionFormValues = z.infer<typeof criterionFormSchema>;
+
+// --- Product Group form (for create modal + edit page) ---
+export const productGroupFormSchema = z.object({
+  name: z.string().min(2).max(120),
+  slug: slugSchema,
+  categoryId: z.string().uuid('Pick a category'),
+  description: z.string().max(2000).nullable().optional(),
+  criteriaIds: z.array(z.string().uuid()).optional(),
+});
+export type ProductGroupFormValues = z.infer<typeof productGroupFormSchema>;
+
+// --- Variant form ---
+export const skuSchema = z
+  .string()
+  .min(3, 'Min 3 characters')
+  .max(30, 'Max 30 characters')
+  .regex(/^[A-Z0-9][A-Z0-9-]{2,29}$/, 'Uppercase letters, digits, and dashes; start with letter or digit');
+
+export const variantFormSchema = z.object({
+  sku: skuSchema,
+  name: z.string().min(1, 'Required').max(255),
+  price: z.number().positive('Must be greater than 0'),
+  stockQty: z.number().int().min(0, 'Must be ≥ 0'),
+  isActive: z.boolean(),
+  // criteria: keyed by criterion slug → criterion value (validated separately at submit).
+  criteria: z.record(z.string(), z.unknown()),
+});
+export type VariantFormValues = z.infer<typeof variantFormSchema>;
+
+// --- Admin user form ---
+export const adminUserFormSchema = z.object({
+  username: z.string().min(3).max(100),
+  // Password is required on create, optional on update — handled at the form level.
+  password: z.string().min(8).max(128).optional().or(z.literal('')),
+  displayName: z.string().min(1).max(255),
+  isActive: z.boolean(),
+});
+export type AdminUserFormValues = z.infer<typeof adminUserFormSchema>;
