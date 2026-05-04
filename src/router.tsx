@@ -1,14 +1,16 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import AdminLayout from '@/components/layout/AdminLayout';
 import LoginPage from '@/pages/LoginPage';
-import DashboardPage from '@/pages/DashboardPage';
-import CategoriesPage from '@/pages/CategoriesPage';
-import CriteriaPage from '@/pages/CriteriaPage';
-import ProductGroupsPage from '@/pages/ProductGroupsPage';
-import ProductGroupDetailPage from '@/pages/ProductGroupDetailPage';
-import AdminUsersPage from '@/pages/AdminUsersPage';
-import type { ReactNode } from 'react';
+import DashboardPage from '@/pages/admin/DashboardPage';
+import CategoriesListPage from '@/pages/admin/categories/ListPage';
+import CriteriaListPage from '@/pages/admin/criteria/ListPage';
+import ProductGroupsListPage from '@/pages/admin/productGroups/ListPage';
+import ProductGroupEditPage from '@/pages/admin/productGroups/EditPage';
+import ProductGroupVariantsPage from '@/pages/admin/productGroups/VariantsPage';
+import VariantEditPage from '@/pages/admin/variants/EditPage';
+import AdminUsersListPage from '@/pages/admin/users/ListPage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -17,12 +19,10 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
+  { path: '/', element: <Navigate to="/admin" replace /> },
   {
-    path: '/login',
-    element: <LoginPage />,
-  },
-  {
-    path: '/',
+    path: '/admin',
     element: (
       <RequireAuth>
         <AdminLayout />
@@ -30,11 +30,15 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'categories', element: <CategoriesPage /> },
-      { path: 'criteria', element: <CriteriaPage /> },
-      { path: 'product-groups', element: <ProductGroupsPage /> },
-      { path: 'product-groups/:id', element: <ProductGroupDetailPage /> },
-      { path: 'users', element: <AdminUsersPage /> },
+      { path: 'categories', element: <CategoriesListPage /> },
+      { path: 'criteria', element: <CriteriaListPage /> },
+      { path: 'product-groups', element: <ProductGroupsListPage /> },
+      { path: 'product-groups/:id', element: <ProductGroupEditPage /> },
+      { path: 'product-groups/:id/variants', element: <ProductGroupVariantsPage /> },
+      { path: 'product-groups/:id/variants/new', element: <VariantEditPage /> },
+      { path: 'product-groups/:id/variants/:variantId', element: <VariantEditPage /> },
+      { path: 'users', element: <AdminUsersListPage /> },
     ],
   },
+  { path: '*', element: <Navigate to="/admin" replace /> },
 ]);
