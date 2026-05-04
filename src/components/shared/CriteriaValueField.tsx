@@ -1,4 +1,5 @@
 import { ColorPicker, Form, Input, InputNumber, Switch } from 'antd';
+import type { Color } from 'antd/es/color-picker';
 import type { ValueType } from '@/types/criteria';
 
 interface CriteriaValueFieldProps {
@@ -23,7 +24,11 @@ export default function CriteriaValueField({
       );
     case 'color':
       return (
-        <Form.Item name={fieldName} label={criteriaName}>
+        <Form.Item
+          name={fieldName}
+          label={criteriaName}
+          getValueFromEvent={(color: Color) => color.toHexString()}
+        >
           <ColorPicker format="hex" showText />
         </Form.Item>
       );

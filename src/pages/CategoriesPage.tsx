@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { Button, Modal, Space, Table, Typography } from 'antd';
+import { Button, Modal, Space, Table, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  useCategories,
-  useCreateCategory,
-  useUpdateCategory,
-  useDeleteCategory,
-} from '@/hooks/useCategories';
+  useGetCategoriesQuery,
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+  useDeleteCategoryMutation,
+} from '@/store/api/categoriesApi';
 import CategoryFormModal from '@/components/categories/CategoryFormModal';
-import type { CategoryTreeNode } from '@/types/category';
+import type {
+  CategoryTreeNode,
+  CreateCategoryRequest,
+  UpdateCategoryRequest,
+} from '@/types/category';
 
 export default function CategoriesPage() {
-  const { data: categories = [], isLoading } = useCategories();
-  const createMutation = useCreateCategory();
-  const updateMutation = useUpdateCategory();
-  const deleteMutation = useDeleteCategory();
+  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const [createCategory, { isLoading: isCreating }] = useCreateCategoryMutation();
+  const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
+  const [deleteCategory] = useDeleteCategoryMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CategoryTreeNode | null>(null);
@@ -29,14 +33,21 @@ export default function CategoriesPage() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (values: Record<string, unknown>) => {
-    if (editing) {
-      updateMutation.mutate(
-        { id: editing.id, data: values },
-        { onSuccess: () => setModalOpen(false) },
-      );
-    } else {
-      createMutation.mutate(values as never, { onSuccess: () => setModalOpen(false) });
+  const handleSubmit = async (values: Record<string, unknown>) => {
+    try {
+      if (editing) {
+        await updateCategory({
+          id: editing.id,
+          data: values as UpdateCategoryRequest,
+        }).unwrap();
+        message.success('Category updated');
+      } else {
+        await createCategory(values as unknown as CreateCategoryRequest).unwrap();
+        message.success('Category created');
+      }
+      setModalOpen(false);
+    } catch {
+      message.error(editing ? 'Failed to update category' : 'Failed to create category');
     }
   };
 
@@ -46,7 +57,14 @@ export default function CategoriesPage() {
       content: 'This action cannot be undone.',
       okText: 'Delete',
       okButtonProps: { danger: true },
-      onOk: () => deleteMutation.mutateAsync(id),
+      onOk: async () => {
+        try {
+          await deleteCategory(id).unwrap();
+          message.success('Category deleted');
+        } catch {
+          message.error('Failed to delete category');
+        }
+      },
     });
   };
 
@@ -89,7 +107,7 @@ export default function CategoriesPage() {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onSubmit={handleSubmit}
-        loading={createMutation.isPending || updateMutation.isPending}
+        loading={isCreating || isUpdating}
         initialValues={
           editing
             ? { name: editing.name, slug: editing.slug, parentId: editing.parentId, sortOrder: editing.sortOrder }
