@@ -7,6 +7,7 @@ import {
 } from '@/store/api/criteriaApi';
 import { criterionFormSchema, type CriterionFormValues } from '@/api/schemas';
 import { Button } from '@/components/ui/Button';
+import { ColorPicker } from '@/components/ui/ColorPicker';
 import { Icon } from '@/components/ui/Icon';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -172,32 +173,41 @@ export function CriterionModal({ open, target, inUse, onClose }: CriterionModalP
             }
           >
             <div className="flex flex-col gap-2">
-              {colorRows.fields.map((field, i) => (
-                <div key={field.id} className="flex items-center gap-2">
-                  <ColorPreview hex={form.watch(`colorValues.${i}.hex`) ?? ''} />
-                  <Input
-                    placeholder="Label"
-                    {...form.register(`colorValues.${i}.label`)}
-                    className="flex-1"
-                  />
-                  <Input
-                    placeholder="#a3b899"
-                    {...form.register(`colorValues.${i}.hex`)}
-                    className="w-32 font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => colorRows.remove(i)}
-                    className="h-9 w-9 grid place-items-center rounded-lg hover:bg-red-50 text-red-600"
-                    aria-label="Remove colour"
-                  >
-                    <Icon name="trash" size={14} />
-                  </button>
-                </div>
-              ))}
+              {colorRows.fields.map((field, i) => {
+                const hex = form.watch(`colorValues.${i}.hex`) ?? '';
+                return (
+                  <div key={field.id} className="flex items-center gap-2">
+                    <ColorPicker
+                      value={hex}
+                      onChange={(next) =>
+                        form.setValue(`colorValues.${i}.hex`, next, { shouldDirty: true })
+                      }
+                      disabled={submitting}
+                    />
+                    <Input
+                      placeholder="Label"
+                      {...form.register(`colorValues.${i}.label`)}
+                      className="flex-1"
+                    />
+                    <Input
+                      placeholder="#a3b899"
+                      {...form.register(`colorValues.${i}.hex`)}
+                      className="w-32 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => colorRows.remove(i)}
+                      className="h-9 w-9 grid place-items-center rounded-lg hover:bg-red-50 text-red-600"
+                      aria-label="Remove colour"
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </div>
+                );
+              })}
               <button
                 type="button"
-                onClick={() => colorRows.append({ hex: '#', label: '' })}
+                onClick={() => colorRows.append({ hex: '#cccccc', label: '' })}
                 className="h-10 rounded-lg border border-dashed border-cream-300 text-sm text-ink-600 hover:bg-cream-100"
               >
                 + Add colour
@@ -319,17 +329,6 @@ export function CriterionModal({ open, target, inUse, onClose }: CriterionModalP
         <button type="submit" className="hidden" />
       </form>
     </Modal>
-  );
-}
-
-function ColorPreview({ hex }: { hex: string }) {
-  const valid = /^#[0-9a-fA-F]{6}$/.test(hex);
-  return (
-    <span
-      className="h-9 w-9 rounded-lg border border-cream-300 inline-block shrink-0"
-      style={valid ? { background: hex } : undefined}
-      aria-hidden="true"
-    />
   );
 }
 

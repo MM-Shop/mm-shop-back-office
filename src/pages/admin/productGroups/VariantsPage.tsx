@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ErrorBlock } from '@/components/ui/ErrorBlock';
 import { Icon } from '@/components/ui/Icon';
 import { KebabMenu } from '@/components/ui/KebabMenu';
+import { ProductImage } from '@/components/ui/ProductImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Toggle } from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
@@ -18,7 +19,9 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/table/DataTable';
 import { CriteriaValueDisplay } from '@/components/criteria/CriteriaValueDisplay';
 import { configFromApi, valueFromApi } from '@/components/criteria/types';
-import { formatPrice, stockLabel } from '@/utils/format';
+import { stockLabel } from '@/utils/format';
+import { resolveImageUrl } from '@/utils/imageUrl';
+import { hashGlyph } from '@/utils/productImage';
 import type { ProductVariant } from '@/types/productGroup';
 
 const STOCK_TONE: Record<'ok' | 'low' | 'out', BadgeTone> = {
@@ -46,7 +49,7 @@ export default function ProductGroupVariantsPage() {
         <PageHeader
           breadcrumb={[
             { label: 'Admin', to: '/admin' },
-            { label: 'Product groups', to: '/admin/product-groups' },
+            { label: 'Products', to: '/admin/product-groups' },
           ]}
           title="Couldn’t load variants"
         />
@@ -61,7 +64,7 @@ export default function ProductGroupVariantsPage() {
         <PageHeader
           breadcrumb={[
             { label: 'Admin', to: '/admin' },
-            { label: 'Product groups', to: '/admin/product-groups' },
+            { label: 'Products', to: '/admin/product-groups' },
           ]}
           title="Variants"
         />
@@ -103,7 +106,7 @@ export default function ProductGroupVariantsPage() {
       <PageHeader
         breadcrumb={[
           { label: 'Admin', to: '/admin' },
-          { label: 'Product groups', to: '/admin/product-groups' },
+          { label: 'Products', to: '/admin/product-groups' },
           { label: detail.group.name, to: `/admin/product-groups/${id}` },
           { label: 'Variants' },
         ]}
@@ -141,6 +144,24 @@ export default function ProductGroupVariantsPage() {
           onRowClick={(v) => navigate(`/admin/product-groups/${id}/variants/${v.id}`)}
           columns={[
             {
+              header: '',
+              className: 'w-16 !pl-5 !pr-2',
+              cell: (v) =>
+                v.images[0] ? (
+                  <img
+                    src={resolveImageUrl(v.images[0].url)}
+                    alt={v.name}
+                    className="h-12 w-12 rounded-lg object-cover bg-cream-100 shrink-0"
+                  />
+                ) : (
+                  <ProductImage
+                    image={hashGlyph(detail.group.slug)}
+                    className="h-12 w-12 rounded-lg shrink-0"
+                    size={48}
+                  />
+                ),
+            },
+            {
               header: 'SKU',
               className: 'w-44',
               cell: (v) => <span className="font-mono text-xs text-ink-700">{v.sku}</span>,
@@ -167,11 +188,6 @@ export default function ProductGroupVariantsPage() {
                 );
               },
             })),
-            {
-              header: 'Price',
-              className: 'w-24 text-right',
-              cell: (v) => <span className="text-ink-900">{formatPrice(v.price)}</span>,
-            },
             {
               header: 'Stock',
               className: 'w-36',

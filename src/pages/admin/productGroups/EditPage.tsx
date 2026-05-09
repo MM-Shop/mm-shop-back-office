@@ -27,7 +27,7 @@ import { CriteriaValueDisplay } from '@/components/criteria/CriteriaValueDisplay
 import { configFromApi, valueFromApi } from '@/components/criteria/types';
 import { useDirtyGuard } from '@/hooks/useDirtyGuard';
 import { hashGlyph } from '@/utils/productImage';
-import { formatPrice } from '@/utils/format';
+import { resolveImageUrl } from '@/utils/imageUrl';
 import { slugify } from '@/utils/slug';
 import { cn } from '@/utils/classNames';
 import type { CategoryTreeNode } from '@/types/category';
@@ -68,6 +68,8 @@ export default function ProductGroupEditPage() {
   });
 
   const detail = detailQ.data;
+  // Cover = first image of the first variant, embedded in the detail response.
+  const coverUrl = detail?.variants[0]?.images?.[0]?.url ?? null;
 
   useEffect(() => {
     if (detail) {
@@ -145,7 +147,7 @@ export default function ProductGroupEditPage() {
         <PageHeader
           breadcrumb={[
             { label: 'Admin', to: '/admin' },
-            { label: 'Product groups', to: '/admin/product-groups' },
+            { label: 'Products', to: '/admin/product-groups' },
           ]}
           title="Couldn’t load group"
         />
@@ -160,7 +162,7 @@ export default function ProductGroupEditPage() {
         <PageHeader
           breadcrumb={[
             { label: 'Admin', to: '/admin' },
-            { label: 'Product groups', to: '/admin/product-groups' },
+            { label: 'Products', to: '/admin/product-groups' },
           ]}
           title="…"
         />
@@ -171,7 +173,6 @@ export default function ProductGroupEditPage() {
 
   const submitting = updateMut.isLoading || criteriaMut.isLoading;
   const totalStock = detail.variants.reduce((s, v) => s + v.stock_qty, 0);
-  const inventoryValue = detail.variants.reduce((s, v) => s + v.price * v.stock_qty, 0);
   const lowStock = detail.variants.filter((v) => v.stock_qty > 0 && v.stock_qty <= 5).length;
   const outOfStock = detail.variants.filter((v) => v.stock_qty <= 0).length;
   const groupCat = flatCats.find((c) => c.id === detail.group.category_id);
@@ -182,7 +183,7 @@ export default function ProductGroupEditPage() {
       <PageHeader
         breadcrumb={[
           { label: 'Admin', to: '/admin' },
-          { label: 'Product groups', to: '/admin/product-groups' },
+          { label: 'Products', to: '/admin/product-groups' },
           { label: detail.group.name },
         ]}
         title={detail.group.name}
@@ -317,19 +318,34 @@ export default function ProductGroupEditPage() {
               <table className="w-full text-sm">
                 <thead className="bg-cream-100/50 text-ink-500 text-xs uppercase tracking-wider">
                   <tr>
+                    <th className="pl-5 pr-2 py-3 font-medium w-16"></th>
                     <th className="text-left px-5 py-3 font-medium">SKU</th>
                     {detail.criteriaConfig.map((c) => (
                       <th key={c.slug} className="text-left px-5 py-3 font-medium">
                         {c.name}
                       </th>
                     ))}
-                    <th className="text-right px-5 py-3 font-medium">Price</th>
                     <th className="text-right px-5 py-3 font-medium">Stock</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cream-200">
                   {detail.variants.slice(0, 5).map((v) => (
                     <tr key={v.id} className="hover:bg-cream-100/40 transition">
+                      <td className="pl-5 pr-2 py-3 w-16">
+                        {v.images[0] ? (
+                          <img
+                            src={resolveImageUrl(v.images[0].url)}
+                            alt={v.name}
+                            className="h-12 w-12 rounded-lg object-cover bg-cream-100 shrink-0"
+                          />
+                        ) : (
+                          <ProductImage
+                            image={img}
+                            className="h-12 w-12 rounded-lg shrink-0"
+                            size={48}
+                          />
+                        )}
+                      </td>
                       <td className="px-5 py-3 font-mono text-xs text-ink-700">{v.sku}</td>
                       {detail.criteriaConfig.map((c) => {
                         const cfg = configFromApi({
@@ -352,7 +368,6 @@ export default function ProductGroupEditPage() {
                           </td>
                         );
                       })}
-                      <td className="px-5 py-3 text-right text-ink-900">{formatPrice(v.price)}</td>
                       <td className="px-5 py-3 text-right text-ink-700">{v.stock_qty}</td>
                     </tr>
                   ))}
@@ -365,11 +380,21 @@ export default function ProductGroupEditPage() {
         <div className="col-span-12 lg:col-span-4 flex flex-col gap-6">
           <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">
             <h3 className="font-display text-xl mb-3">Cover</h3>
-            <div className="aspect-[5/4] rounded-xl overflow-hidden mb-3">
-              <ProductImage image={img} className="h-full w-full" size={240} />
+            <div className="aspect-[5/4] rounded-xl overflow-hidden mb-3 bg-cream-100">
+              {coverUrl ? (
+                <img
+                  src={resolveImageUrl(coverUrl)}
+                  alt={detail.group.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <ProductImage image={img} className="h-full w-full" size={240} />
+              )}
             </div>
             <p className="text-xs text-ink-500">
-              Placeholder image generated from the slug. Real photo upload coming later.
+              {coverUrl
+                ? 'First image of the first variant.'
+                : 'Placeholder — upload images on a variant to set this cover.'}
             </p>
           </section>
 
@@ -384,7 +409,6 @@ export default function ProductGroupEditPage() {
                 value={outOfStock}
                 tone={outOfStock ? 'warn' : undefined}
               />
-              <Stat label="Inventory value" value={formatPrice(inventoryValue)} />
             </dl>
           </section>
 

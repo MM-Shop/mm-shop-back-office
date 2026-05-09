@@ -18,7 +18,7 @@ export function PageHeader({ breadcrumb, title, subtitle, actions }: PageHeaderP
       )}
       <div className="flex items-end justify-between gap-6 flex-wrap">
         <div className="min-w-0">
-          <h1 className="font-display text-4xl md:text-5xl leading-tight text-balance">
+          <h1 className="font-display text-3xl md:text-4xl leading-tight text-balance">
             {title}
           </h1>
           {subtitle && (

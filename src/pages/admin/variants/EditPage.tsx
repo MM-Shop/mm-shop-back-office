@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetProductGroupQuery } from '@/store/api/productGroupsApi';
 import {
@@ -16,6 +17,7 @@ import { useToast } from '@/components/ui/Toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FormField } from '@/components/form/FormField';
 import { CriteriaValueInput } from '@/components/criteria/CriteriaValueInput';
+import { VariantImageUploader } from '@/components/admin/VariantImageUploader';
 import {
   configFromApi,
   criteriaValuesEqual,
@@ -27,15 +29,13 @@ import {
 import { useDirtyGuard } from '@/hooks/useDirtyGuard';
 import { skuSchema } from '@/api/schemas';
 import { generateSku } from '@/utils/sku';
-import { formatPrice } from '@/utils/format';
 import { cn } from '@/utils/classNames';
 import type { ProductWithCriteria } from '@/types/product';
 
 interface FormState {
   sku: string;
   name: string;
-  price: string; // string in form, converted to number on submit
-  stockQty: number;
+  stockQty: number | null;
   isActive: boolean;
   criteria: Record<string, CriteriaValue | null>;
 }
@@ -56,7 +56,6 @@ export default function VariantEditPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [dirty, setDirty] = useState(false);
   const [skuError, setSkuError] = useState<string | null>(null);
-  const [priceError, setPriceError] = useState<string | null>(null);
 
   // Stable list of criterion configs converted from raw API shapes
   const configs: CriterionConfig[] = useMemo(() => {
@@ -91,7 +90,6 @@ export default function VariantEditPage() {
       setForm({
         sku: v.sku,
         name: v.name,
-        price: String(v.price.toFixed(2)),
         stockQty: v.stock_qty,
         isActive: v.is_active,
         criteria,
@@ -102,8 +100,7 @@ export default function VariantEditPage() {
       setForm({
         sku: generateSku(groupSlug),
         name: detailQ.data.group.name,
-        price: '',
-        stockQty: 0,
+        stockQty: null,
         isActive: true,
         criteria,
       });
@@ -138,12 +135,10 @@ export default function VariantEditPage() {
   const conflict = detectConflict(otherVariants, configs, form.criteria);
   const allCriteriaSet = configs.every((cfg) => form.criteria[cfg.slug] !== null);
   const skuValid = skuSchema.safeParse(form.sku).success;
-  const priceNum = parseFloat(form.price);
-  const priceValid = !Number.isNaN(priceNum) && priceNum > 0;
+  const stockQtyValid = form.stockQty !== null && form.stockQty >= 0;
   const canSave =
     skuValid &&
-    priceValid &&
-    form.stockQty >= 0 &&
+    stockQtyValid &&
     form.name.trim().length > 0 &&
     allCriteriaSet &&
     !conflict;
@@ -160,7 +155,6 @@ export default function VariantEditPage() {
   async function onSave() {
     if (!groupId || !canSave) return;
     setSkuError(null);
-    setPriceError(null);
 
     const criteriaValues = configs
       .map((cfg) => {
@@ -173,6 +167,7 @@ export default function VariantEditPage() {
       .filter((x): x is { criteriaDefinitionId: string; value: Record<string, unknown> } => x !== null);
 
     try {
+      const stockQty = form!.stockQty ?? 0;
       if (editing && variantId) {
         await updateProduct({
           groupId,
@@ -180,8 +175,7 @@ export default function VariantEditPage() {
           data: {
             sku: form!.sku,
             name: form!.name,
-            price: priceNum,
-            stockQty: form!.stockQty,
+            stockQty,
             isActive: form!.isActive,
             criteriaValues,
           },
@@ -194,15 +188,14 @@ export default function VariantEditPage() {
             productGroupId: groupId,
             sku: form!.sku,
             name: form!.name,
-            price: priceNum,
-            stockQty: form!.stockQty,
+            stockQty,
             isActive: form!.isActive,
             criteriaValues,
           },
         }).unwrap();
         toast('Variant created.', 'ok');
       }
-      setDirty(false);
+      flushSync(() => setDirty(false));
       navigate(`/admin/product-groups/${groupId}/variants`);
     } catch (err: unknown) {
       const e = err as { status?: number; data?: { error?: string } };
@@ -219,7 +212,7 @@ export default function VariantEditPage() {
       <PageHeader
         breadcrumb={[
           { label: 'Admin', to: '/admin' },
-          { label: 'Product groups', to: '/admin/product-groups' },
+          { label: 'Products', to: '/admin/product-groups' },
           { label: detail.group.name, to: `/admin/product-groups/${groupId}` },
           {
             label: 'Variants',
@@ -272,29 +265,35 @@ export default function VariantEditPage() {
               <FormField label="Variant name" required>
                 <Input value={form.name} onChange={(e) => update({ name: e.target.value })} />
               </FormField>
-              <FormField
-                label="Price"
-                required
-                error={priceError ?? (form.price === '' || priceValid ? undefined : 'Must be > 0')}
-              >
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={form.price}
-                  onChange={(e) => update({ price: e.target.value })}
-                  placeholder="0.00"
-                />
-              </FormField>
               <FormField label="Stock quantity" required>
                 <Input
                   type="number"
                   min="0"
-                  value={form.stockQty}
-                  onChange={(e) => update({ stockQty: parseInt(e.target.value, 10) || 0 })}
+                  value={form.stockQty ?? ''}
+                  placeholder="0"
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') return update({ stockQty: null });
+                    const n = parseInt(raw, 10);
+                    update({ stockQty: Number.isNaN(n) ? null : n });
+                  }}
                 />
               </FormField>
             </div>
+          </section>
+
+          <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">
+            <h3 className="font-display text-xl mb-1">Images</h3>
+            <p className="text-sm text-ink-500 mb-4">
+              Up to 6 images. Drag to reorder — the first one is the primary.
+            </p>
+            {editing && variantId ? (
+              <VariantImageUploader productId={variantId} groupId={groupId} />
+            ) : (
+              <div className="rounded-lg bg-cream-100 p-4 text-sm text-ink-700">
+                Save the variant first, then come back to add images.
+              </div>
+            )}
           </section>
 
           <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">
@@ -339,12 +338,11 @@ export default function VariantEditPage() {
 
             <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">
               <h3 className="font-display text-xl mb-3">Preview</h3>
-              <div className="text-xs text-ink-500 mb-1">{form.name || 'Unnamed variant'}</div>
-              <div className="font-display text-3xl mb-1">
-                {priceValid ? formatPrice(priceNum) : '—'}
+              <div className="font-display text-2xl mb-2 text-pretty">
+                {form.name || 'Unnamed variant'}
               </div>
-              <Badge tone={form.stockQty > 0 ? 'ok' : 'out'}>
-                {form.stockQty > 0 ? `${form.stockQty} in stock` : 'Out of stock'}
+              <Badge tone={(form.stockQty ?? 0) > 0 ? 'ok' : 'out'}>
+                {(form.stockQty ?? 0) > 0 ? `${form.stockQty} in stock` : 'Out of stock'}
               </Badge>
             </section>
 

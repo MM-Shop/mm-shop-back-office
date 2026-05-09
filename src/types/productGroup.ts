@@ -6,6 +6,14 @@ export interface ProductGroup {
   description: string | null;
   created_at: string;
   updated_at: string;
+  /** Present on listing responses; first variant's first image URL or null. */
+  cover_image_url?: string | null;
+}
+
+export interface VariantImageSummary {
+  id: string;
+  url: string;
+  sort_order: number;
 }
 
 export interface ProductGroupCriteria {
@@ -22,10 +30,10 @@ export interface ProductVariant {
   id: string;
   sku: string;
   name: string;
-  price: number;
   stock_qty: number;
   is_active: boolean;
   criteria: Record<string, unknown>;
+  images: VariantImageSummary[];
 }
 
 export interface ProductGroupDetail {

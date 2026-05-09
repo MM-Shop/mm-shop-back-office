@@ -20,7 +20,7 @@ export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 export const valueTypeSchema = z.enum(['string', 'number', 'color', 'boolean']);
 
 export const colorValueRowSchema = z.object({
-  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use 6-digit hex (e.g. #c8553d)'),
+  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use 6-digit hex (e.g. #ed1d25)'),
   label: z.string().min(1, 'Required').max(40, 'Max 40 characters'),
 });
 
@@ -78,7 +78,6 @@ export const skuSchema = z
 export const variantFormSchema = z.object({
   sku: skuSchema,
   name: z.string().min(1, 'Required').max(255),
-  price: z.number().positive('Must be greater than 0'),
   stockQty: z.number().int().min(0, 'Must be ≥ 0'),
   isActive: z.boolean(),
   // criteria: keyed by criterion slug → criterion value (validated separately at submit).
