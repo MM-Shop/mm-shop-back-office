@@ -20,6 +20,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/table/DataTable';
 import { useDebounced } from '@/hooks/useDebounced';
 import { hashGlyph } from '@/utils/productImage';
+import { resolveImageUrl } from '@/utils/imageUrl';
 import { relativeDate } from '@/utils/relativeDate';
 import type { CategoryTreeNode } from '@/types/category';
 import type { ProductGroup } from '@/types/productGroup';
@@ -142,12 +143,12 @@ export default function ProductGroupsListPage() {
   return (
     <>
       <PageHeader
-        breadcrumb={[{ label: 'Admin', to: '/admin' }, { label: 'Product groups' }]}
-        title="Product groups"
+        breadcrumb={[{ label: 'Admin', to: '/admin' }, { label: 'Products' }]}
+        title="Products"
         subtitle="Each group rolls up its variants into one catalog card."
         actions={
           <Button variant="accent" size="md" onClick={() => setCreating(true)}>
-            <Icon name="plus" size={16} /> New product group
+            <Icon name="plus" size={16} /> New product
           </Button>
         }
       />
@@ -212,7 +213,7 @@ export default function ProductGroupsListPage() {
           </p>
           {(groupsQ.data ?? []).length === 0 ? (
             <Button variant="accent" onClick={() => setCreating(true)}>
-              <Icon name="plus" size={16} /> New product group
+              <Icon name="plus" size={16} /> New product
             </Button>
           ) : (
             <Button variant="ghost" onClick={clearFilters}>
@@ -234,11 +235,19 @@ export default function ProductGroupsListPage() {
                   const img = hashGlyph(g.slug, cat?.slug);
                   return (
                     <div className="flex items-center gap-3 min-w-0">
-                      <ProductImage
-                        image={img}
-                        className="h-10 w-10 rounded-lg shrink-0"
-                        size={40}
-                      />
+                      {g.cover_image_url ? (
+                        <img
+                          src={resolveImageUrl(g.cover_image_url)}
+                          alt={g.name}
+                          className="h-10 w-10 rounded-lg shrink-0 object-cover bg-cream-100"
+                        />
+                      ) : (
+                        <ProductImage
+                          image={img}
+                          className="h-10 w-10 rounded-lg shrink-0"
+                          size={40}
+                        />
+                      )}
                       <div className="min-w-0">
                         <div className="font-medium text-ink-900 truncate">{g.name}</div>
                         <div className="text-xs text-ink-500 font-mono truncate">/{g.slug}</div>

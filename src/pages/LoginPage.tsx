@@ -34,14 +34,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center px-6 bg-cream-50">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 mb-8 justify-center">
-          <div
-            className="h-10 w-10 rounded-full grid place-items-center"
-            style={{ background: 'var(--accent)' }}
-            aria-hidden="true"
-          >
-            <span className="font-display text-cream-50 text-xl leading-none">m</span>
-          </div>
-          <span className="font-display text-2xl tracking-tight">MM Shop · Admin</span>
+          <img src="/logo.png" alt="NUK" className="h-10 w-10 object-contain" />
+          <span className="font-display text-2xl tracking-tight">NUK - Armenia · Admin</span>
         </div>
         <div className="rounded-2xl border border-cream-200 bg-cream-50 shadow-card p-6">
           <h1 className="font-display text-3xl mb-1">Sign in</h1>

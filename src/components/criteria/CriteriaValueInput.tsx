@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ui/ColorPicker';
 import { Icon } from '@/components/ui/Icon';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/utils/classNames';
@@ -36,6 +37,44 @@ function ColorInput({ config, value, onChange, disabled }: TypedProps<Extract<Cr
   const [draftHex, setDraftHex] = useState('#');
 
   const selectedHex = value?.valueType === 'color' ? value.hex.toLowerCase() : null;
+  const currentHex = value?.valueType === 'color' ? value.hex : '#cccccc';
+  const currentLabel = value?.valueType === 'color' ? value.label : '';
+  const hasPresets = config.values.length > 0;
+
+  // No preset swatches → render an always-visible freeform picker so the row is usable.
+  if (!hasPresets) {
+    function commit(next: { hex: string; label: string }) {
+      onChange({
+        valueType: 'color',
+        criteriaName: config.name,
+        hex: next.hex,
+        label: next.label,
+      });
+    }
+    return (
+      <div className="flex items-center gap-2 flex-wrap">
+        <ColorPicker
+          value={currentHex}
+          disabled={disabled}
+          onChange={(hex) => commit({ hex, label: currentLabel })}
+        />
+        <Input
+          value={currentHex}
+          disabled={disabled}
+          placeholder="#a3b899"
+          className="w-32 font-mono"
+          onChange={(e) => commit({ hex: e.target.value, label: currentLabel })}
+        />
+        <Input
+          value={currentLabel}
+          disabled={disabled}
+          placeholder="Label (e.g. Sage)"
+          className="w-40"
+          onChange={(e) => commit({ hex: currentHex, label: e.target.value })}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2">
@@ -88,6 +127,11 @@ function ColorInput({ config, value, onChange, disabled }: TypedProps<Extract<Cr
       )}
       {picking && (
         <div className="flex items-center gap-2">
+          <ColorPicker
+            value={draftHex}
+            onChange={(hex) => setDraftHex(hex)}
+            disabled={disabled}
+          />
           <Input
             value={draftLabel}
             onChange={(e) => setDraftLabel(e.target.value)}

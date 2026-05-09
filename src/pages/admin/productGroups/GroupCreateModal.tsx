@@ -104,7 +104,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="New product group"
+      title="New product"
       width="max-w-2xl"
       footer={
         <>
@@ -112,7 +112,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
             Cancel
           </Button>
           <Button variant="accent" onClick={form.handleSubmit(onSubmit)} disabled={submitting}>
-            {submitting ? 'Creating…' : 'Create group'}
+            {submitting ? 'Creating…' : 'Create Product'}
           </Button>
         </>
       }

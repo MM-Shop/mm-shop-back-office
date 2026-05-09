@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/table/DataTable';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { hashGlyph } from '@/utils/productImage';
+import { resolveImageUrl } from '@/utils/imageUrl';
 import { relativeDate } from '@/utils/relativeDate';
 import type { CategoryTreeNode } from '@/types/category';
 import type { ProductGroup } from '@/types/productGroup';
@@ -67,7 +68,7 @@ export default function DashboardPage() {
             ) : (
               <>
                 <StatCard
-                  label="Product groups"
+                  label="Products"
                   value={groups.length}
                   delta={`Across ${cats.length} categories`}
                   icon="package"
@@ -161,7 +162,15 @@ function RecentGroupsTable({ rows, categories, isLoading }: RecentGroupsTablePro
                     to={`/admin/product-groups/${g.id}`}
                     className="flex items-center gap-3 group min-w-0"
                   >
-                    <ProductImage image={img} className="h-10 w-10 rounded-lg shrink-0" size={40} />
+                    {g.cover_image_url ? (
+                      <img
+                        src={resolveImageUrl(g.cover_image_url)}
+                        alt={g.name}
+                        className="h-10 w-10 rounded-lg shrink-0 object-cover bg-cream-100"
+                      />
+                    ) : (
+                      <ProductImage image={img} className="h-10 w-10 rounded-lg shrink-0" size={40} />
+                    )}
                     <div className="min-w-0">
                       <div className="font-medium text-ink-900 group-hover:underline truncate">
                         {g.name}

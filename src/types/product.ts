@@ -3,7 +3,6 @@ export interface Product {
   product_group_id: string;
   sku: string;
   name: string;
-  price: number;
   stock_qty: number;
   is_active: boolean;
   created_at: string;
@@ -14,10 +13,10 @@ export interface ProductWithCriteria {
   id: string;
   sku: string;
   name: string;
-  price: number;
   stock_qty: number;
   is_active: boolean;
   criteria: Record<string, unknown>;
+  images: { id: string; url: string; sort_order: number }[];
 }
 
 export interface CriteriaValueEntry {
@@ -29,7 +28,6 @@ export interface CreateProductRequest {
   productGroupId: string;
   sku: string;
   name: string;
-  price: number;
   stockQty?: number;
   isActive?: boolean;
   criteriaValues?: CriteriaValueEntry[];
@@ -38,7 +36,6 @@ export interface CreateProductRequest {
 export interface UpdateProductRequest {
   sku?: string;
   name?: string;
-  price?: number;
   stockQty?: number;
   isActive?: boolean;
   criteriaValues?: CriteriaValueEntry[];

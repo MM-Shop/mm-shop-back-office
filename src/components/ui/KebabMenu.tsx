@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/utils/classNames';
 import { Icon } from './Icon';
 
@@ -15,29 +16,53 @@ export interface KebabMenuProps {
   ariaLabel?: string;
 }
 
+interface MenuCoords {
+  top: number;
+  right: number;
+}
+
 export function KebabMenu({ items, ariaLabel = 'Actions' }: KebabMenuProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<MenuCoords | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setCoords({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     function onDoc(e: MouseEvent) {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (triggerRef.current?.contains(t)) return;
+      if (menuRef.current?.contains(t)) return;
+      setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setOpen(false);
     }
+    function onScrollOrResize() {
+      setOpen(false);
+    }
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
     return () => {
       document.removeEventListener('mousedown', onDoc);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
     };
   }, [open]);
 
   return (
-    <div ref={ref} className="relative inline-block">
+    <>
       <button
+        ref={triggerRef}
         type="button"
         aria-label={ariaLabel}
         aria-haspopup="menu"
@@ -54,10 +79,12 @@ export function KebabMenu({ items, ariaLabel = 'Actions' }: KebabMenuProps) {
           <circle cx="12" cy="19" r="1.5" />
         </svg>
       </button>
-      {open && (
+      {open && coords && createPortal(
         <div
+          ref={menuRef}
           role="menu"
-          className="absolute right-0 mt-1 min-w-44 rounded-xl bg-cream-50 border border-cream-200 shadow-card py-1 z-40"
+          style={{ position: 'fixed', top: coords.top, right: coords.right, zIndex: 60 }}
+          className="min-w-44 rounded-xl bg-cream-50 border border-cream-200 shadow-card py-1"
           onClick={(e) => e.stopPropagation()}
         >
           {items.map((it, i) => (
@@ -81,8 +108,9 @@ export function KebabMenu({ items, ariaLabel = 'Actions' }: KebabMenuProps) {
               {it.label}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
-    </div>
+    </>
   );
 }

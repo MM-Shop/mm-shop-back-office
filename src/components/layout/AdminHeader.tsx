@@ -15,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Categories', to: '/admin/categories' },
   { label: 'Criteria', to: '/admin/criteria' },
-  { label: 'Product groups', to: '/admin/product-groups' },
+  { label: 'Products', to: '/admin/product-groups' },
   { label: 'Admin users', to: '/admin/users' },
 ];
 
@@ -29,18 +29,14 @@ function initials(name: string | undefined): string {
     .toUpperCase();
 }
 
-export function AdminHeader() {
-  const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
+function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
     function onDoc(e: MouseEvent) {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      if (!ref.current?.contains(e.target as Node)) close();
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') close();
     }
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onKey);
@@ -48,26 +44,68 @@ export function AdminHeader() {
       document.removeEventListener('mousedown', onDoc);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, close, ref]);
+}
+
+export function AdminHeader() {
+  const { user, logout } = useAuth();
+  const [userOpen, setUserOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const userRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useDismiss(userOpen, () => setUserOpen(false), userRef);
+  useDismiss(navOpen, () => setNavOpen(false), navRef);
 
   return (
     <header className="sticky top-0 z-30 bg-cream-50/85 backdrop-blur border-b border-cream-200">
       <div className="max-w-[1400px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
         <div className="flex items-center gap-6 min-w-0">
-          <Link to="/admin" className="flex items-center gap-2.5 shrink-0" aria-label="MM Shop Admin">
-            <div
-              className="h-8 w-8 rounded-full grid place-items-center"
-              style={{ background: 'var(--accent)' }}
-              aria-hidden="true"
+          <div ref={navRef} className="relative min-[900px]:hidden">
+            <button
+              type="button"
+              onClick={() => setNavOpen((o) => !o)}
+              aria-label="Open navigation"
+              aria-haspopup="menu"
+              aria-expanded={navOpen}
+              className="h-9 w-9 grid place-items-center rounded-lg border border-cream-200 hover:bg-cream-100 transition"
             >
-              <span className="font-display text-cream-50 text-lg leading-none">m</span>
-            </div>
-            <span className="font-display text-xl tracking-tight whitespace-nowrap">MM Shop</span>
+              <Icon name={navOpen ? 'close' : 'menu'} size={16} />
+            </button>
+            {navOpen && (
+              <div
+                role="menu"
+                className="absolute left-0 mt-2 min-w-52 rounded-xl bg-cream-50 border border-cream-200 shadow-card py-1 z-40"
+              >
+                {NAV_ITEMS.map((l) => (
+                  <NavLink
+                    key={l.to}
+                    to={l.to}
+                    end={l.end}
+                    onClick={() => setNavOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center px-3 h-9 text-sm transition',
+                        isActive
+                          ? 'bg-ink-900 text-cream-50'
+                          : 'text-ink-700 hover:bg-cream-100',
+                      )
+                    }
+                  >
+                    {l.label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </div>
+          <Link to="/admin" className="flex items-center gap-2.5 shrink-0" aria-label="NUK - Armenia Admin">
+            <img src="/logo.png" alt="NUK" className="h-8 w-8 object-cover rounded-full" />
+            <span className="font-display text-xl tracking-tight whitespace-nowrap">- Armenia</span>
             <Badge tone="ink" className="ml-1">
               Admin
             </Badge>
           </Link>
-          <nav className="hidden md:flex items-center gap-1" aria-label="Admin navigation">
+          <nav className="hidden min-[900px]:flex items-center gap-1" aria-label="Admin navigation">
             {NAV_ITEMS.map((l) => (
               <NavLink
                 key={l.to}
@@ -88,20 +126,12 @@ export function AdminHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="http://localhost:5173"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden md:inline-flex items-center gap-1 h-9 px-3 rounded-lg text-sm text-ink-600 hover:text-ink-900 hover:bg-cream-100 transition"
-          >
-            View storefront <Icon name="external" size={14} />
-          </a>
-          <div ref={ref} className="relative">
+          <div ref={userRef} className="relative">
             <button
               type="button"
-              onClick={() => setOpen((o) => !o)}
+              onClick={() => setUserOpen((o) => !o)}
               aria-haspopup="menu"
-              aria-expanded={open}
+              aria-expanded={userOpen}
               className="inline-flex items-center gap-2 h-9 px-2 pr-3 rounded-full border border-cream-200 hover:bg-cream-100 transition"
             >
               <span
@@ -116,7 +146,7 @@ export function AdminHeader() {
               </span>
               <Icon name="chevron-down" size={14} className="text-ink-500" />
             </button>
-            {open && (
+            {userOpen && (
               <div
                 role="menu"
                 className="absolute right-0 mt-2 min-w-48 rounded-xl bg-cream-50 border border-cream-200 shadow-card py-1 z-40"
@@ -131,7 +161,7 @@ export function AdminHeader() {
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setOpen(false);
+                    setUserOpen(false);
                     logout();
                   }}
                   className="w-full text-left flex items-center gap-2 px-3 h-9 text-sm text-ink-700 hover:bg-cream-100"
