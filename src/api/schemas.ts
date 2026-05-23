@@ -58,10 +58,18 @@ export const criterionFormSchema = z
   });
 export type CriterionFormValues = z.infer<typeof criterionFormSchema>;
 
+// Admin-supplied "ID" code (SKU-shaped): uppercase letters, digits, dashes, 3–60 chars.
+export const productGroupCodeSchema = z
+  .string()
+  .min(3, 'Min 3 characters')
+  .max(60, 'Max 60 characters')
+  .regex(/^[A-Z0-9][A-Z0-9-]{2,59}$/, 'Uppercase letters, digits, and dashes; start with letter or digit');
+
 // --- Product Group form (for create modal + edit page) ---
 export const productGroupFormSchema = z.object({
   name: z.string().min(2).max(120),
   slug: slugSchema,
+  code: productGroupCodeSchema,
   categoryId: z.string().uuid('Pick a category'),
   description: z.string().max(2000).nullable().optional(),
   criteriaIds: z.array(z.string().uuid()).optional(),

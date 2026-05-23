@@ -61,11 +61,13 @@ export default function ProductGroupEditPage() {
     defaultValues: {
       name: '',
       slug: '',
+      code: '',
       categoryId: '',
       description: null,
       criteriaIds: [],
     },
   });
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const detail = detailQ.data;
   // Cover = first image of the first variant, embedded in the detail response.
@@ -76,6 +78,7 @@ export default function ProductGroupEditPage() {
       form.reset({
         name: detail.group.name,
         slug: detail.group.slug,
+        code: detail.group.code,
         categoryId: detail.group.category_id,
         description: detail.group.description,
         criteriaIds: detail.criteriaConfig.map((c) => c.criteria_definition_id),
@@ -103,12 +106,14 @@ export default function ProductGroupEditPage() {
 
   async function onSave(values: ProductGroupFormValues) {
     if (!id || !detail) return;
+    setCodeError(null);
     try {
       await updateGroup({
         id,
         data: {
           name: values.name,
           slug: values.slug,
+          code: values.code,
           categoryId: values.categoryId,
           description: values.description ?? null,
         },
@@ -123,8 +128,13 @@ export default function ProductGroupEditPage() {
 
       toast('Group saved.', 'ok');
       form.reset(values, { keepValues: true });
-    } catch {
-      toast('Couldn’t save — try again.', 'err');
+    } catch (err: unknown) {
+      const e = err as { status?: number; data?: { details?: string } };
+      if (e.status === 409 && e.data?.details === 'product_groups_code_key') {
+        setCodeError('A product with this ID already exists.');
+      } else {
+        toast('Couldn’t save — try again.', 'err');
+      }
     }
   }
 
@@ -229,6 +239,22 @@ export default function ProductGroupEditPage() {
                       Regenerate
                     </button>
                   </div>
+                </FormField>
+                <FormField
+                  label="ID"
+                  required
+                  error={codeError ?? form.formState.errors.code?.message}
+                  hint="Internal company identifier"
+                >
+                  <Input
+                    {...form.register('code', {
+                      onChange: (e) => {
+                        setCodeError(null);
+                        e.target.value = e.target.value.toUpperCase();
+                      },
+                    })}
+                    className="font-mono"
+                  />
                 </FormField>
               </div>
               <FormField label="Category" required error={form.formState.errors.categoryId?.message}>

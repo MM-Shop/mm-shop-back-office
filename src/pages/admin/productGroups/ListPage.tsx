@@ -83,7 +83,10 @@ export default function ProductGroupsListPage() {
     if (q) {
       const needle = q.toLowerCase();
       list = list.filter(
-        (g) => g.name.toLowerCase().includes(needle) || g.slug.toLowerCase().includes(needle),
+        (g) =>
+          g.name.toLowerCase().includes(needle) ||
+          g.slug.toLowerCase().includes(needle) ||
+          g.code.toLowerCase().includes(needle),
       );
     }
     if (categoryId) list = list.filter((g) => g.category_id === categoryId);
@@ -163,7 +166,7 @@ export default function ProductGroupsListPage() {
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name or slug…"
+            placeholder="Search by name, slug, or ID…"
             className="pl-9"
             aria-label="Search product groups"
           />
@@ -250,7 +253,11 @@ export default function ProductGroupsListPage() {
                       )}
                       <div className="min-w-0">
                         <div className="font-medium text-ink-900 truncate">{g.name}</div>
-                        <div className="text-xs text-ink-500 font-mono truncate">/{g.slug}</div>
+                        <div className="text-xs text-ink-500 font-mono truncate">
+                          <span>{g.code}</span>
+                          <span className="mx-1.5 text-ink-300">·</span>
+                          <span>/{g.slug}</span>
+                        </div>
                       </div>
                     </div>
                   );

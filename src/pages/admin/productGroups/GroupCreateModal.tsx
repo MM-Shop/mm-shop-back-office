@@ -39,6 +39,8 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
   const toast = useToast();
   const navigate = useNavigate();
   const [slugTouched, setSlugTouched] = useState(false);
+  const [codeTouched, setCodeTouched] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const flatCats = cats.data ? flatten(cats.data) : [];
 
@@ -47,6 +49,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
     defaultValues: {
       name: '',
       slug: '',
+      code: '',
       categoryId: '',
       description: null,
       criteriaIds: [],
@@ -58,11 +61,14 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
       form.reset({
         name: '',
         slug: '',
+        code: '',
         categoryId: flatCats[0]?.id ?? '',
         description: null,
         criteriaIds: [],
       });
       setSlugTouched(false);
+      setCodeTouched(false);
+      setCodeError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, cats.data]);
@@ -70,8 +76,9 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
   const nameValue = form.watch('name');
   useEffect(() => {
     if (!slugTouched && nameValue) form.setValue('slug', slugify(nameValue));
+    if (!codeTouched && nameValue) form.setValue('code', slugify(nameValue).toUpperCase());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameValue, slugTouched]);
+  }, [nameValue, slugTouched, codeTouched]);
 
   const submitting = createMut.isLoading;
   const selectedCriteria = form.watch('criteriaIds') ?? [];
@@ -84,19 +91,28 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
   }
 
   async function onSubmit(values: ProductGroupFormValues) {
+    setCodeError(null);
     try {
       const created = await createGroup({
         categoryId: values.categoryId,
         name: values.name,
         slug: values.slug,
+        code: values.code,
         description: values.description ?? null,
         criteriaIds: values.criteriaIds ?? [],
       }).unwrap();
       toast('Product group created.', 'ok');
       onClose();
       navigate(`/admin/product-groups/${created.id}`);
-    } catch {
-      toast('Couldn’t create — try again.', 'err');
+    } catch (err: unknown) {
+      const e = err as { status?: number; data?: { details?: string } };
+      if (e.status === 409 && e.data?.details === 'product_groups_code_key') {
+        setCodeError('A product with this ID already exists.');
+      } else if (e.status === 409) {
+        toast('Slug or ID already in use.', 'err');
+      } else {
+        toast('Couldn’t create — try again.', 'err');
+      }
     }
   }
 
@@ -125,6 +141,23 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
           <FormField label="Slug" required error={form.formState.errors.slug?.message}>
             <Input
               {...form.register('slug', { onChange: () => setSlugTouched(true) })}
+              className="font-mono"
+            />
+          </FormField>
+          <FormField
+            label="ID"
+            required
+            error={codeError ?? form.formState.errors.code?.message}
+            hint="Internal company identifier"
+          >
+            <Input
+              {...form.register('code', {
+                onChange: (e) => {
+                  setCodeTouched(true);
+                  setCodeError(null);
+                  e.target.value = e.target.value.toUpperCase();
+                },
+              })}
               className="font-mono"
             />
           </FormField>

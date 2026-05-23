@@ -3,6 +3,8 @@ export interface ProductGroup {
   category_id: string;
   name: string;
   slug: string;
+  /** Admin-supplied identifier shown as "ID" in the back-office. Distinct from `id` (UUID). */
+  code: string;
   description: string | null;
   created_at: string;
   updated_at: string;
@@ -46,6 +48,7 @@ export interface CreateProductGroupRequest {
   categoryId: string;
   name: string;
   slug: string;
+  code: string;
   description?: string | null;
   criteriaIds?: string[];
 }
@@ -54,6 +57,7 @@ export interface UpdateProductGroupRequest {
   categoryId?: string;
   name?: string;
   slug?: string;
+  code?: string;
   description?: string | null;
 }
 
