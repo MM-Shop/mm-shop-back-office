@@ -4,6 +4,7 @@ export interface CategoryTreeNode {
   name: string;
   slug: string;
   sortOrder: number;
+  imageUrl: string | null;
   children: CategoryTreeNode[];
 }
 

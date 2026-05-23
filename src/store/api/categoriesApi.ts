@@ -48,6 +48,24 @@ export const categoriesApi = apiSlice.injectEndpoints({
         { type: 'Category', id: 'LIST' },
       ],
     }),
+    uploadCategoryImage: build.mutation<CategoryRow, { id: string; file: File }>({
+      query: ({ id, file }) => {
+        const data = new FormData();
+        data.append('file', file);
+        return { url: `/api/admin/categories/${id}/image`, method: 'POST', data };
+      },
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: 'Category', id },
+        { type: 'Category', id: 'LIST' },
+      ],
+    }),
+    deleteCategoryImage: build.mutation<void, string>({
+      query: (id) => ({ url: `/api/admin/categories/${id}/image`, method: 'DELETE' }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: 'Category', id },
+        { type: 'Category', id: 'LIST' },
+      ],
+    }),
   }),
 });
 
@@ -56,4 +74,6 @@ export const {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
+  useUploadCategoryImageMutation,
+  useDeleteCategoryImageMutation,
 } = categoriesApi;

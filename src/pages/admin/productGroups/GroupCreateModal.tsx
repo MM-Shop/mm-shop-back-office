@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Textarea';
+import { Toggle } from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
 import { FormField } from '@/components/form/FormField';
 import { slugify } from '@/utils/slug';
@@ -39,7 +40,6 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
   const toast = useToast();
   const navigate = useNavigate();
   const [slugTouched, setSlugTouched] = useState(false);
-  const [codeTouched, setCodeTouched] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
 
   const flatCats = cats.data ? flatten(cats.data) : [];
@@ -52,6 +52,8 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
       code: '',
       categoryId: '',
       description: null,
+      showOnHome: false,
+      isActive: true,
       criteriaIds: [],
     },
   });
@@ -64,10 +66,11 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
         code: '',
         categoryId: flatCats[0]?.id ?? '',
         description: null,
+        showOnHome: false,
+        isActive: true,
         criteriaIds: [],
       });
       setSlugTouched(false);
-      setCodeTouched(false);
       setCodeError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,9 +79,8 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
   const nameValue = form.watch('name');
   useEffect(() => {
     if (!slugTouched && nameValue) form.setValue('slug', slugify(nameValue));
-    if (!codeTouched && nameValue) form.setValue('code', slugify(nameValue).toUpperCase());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameValue, slugTouched, codeTouched]);
+  }, [nameValue, slugTouched]);
 
   const submitting = createMut.isLoading;
   const selectedCriteria = form.watch('criteriaIds') ?? [];
@@ -99,6 +101,8 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
         slug: values.slug,
         code: values.code,
         description: values.description ?? null,
+        showOnHome: values.showOnHome,
+        isActive: values.isActive,
         criteriaIds: values.criteriaIds ?? [],
       }).unwrap();
       toast('Product group created.', 'ok');
@@ -153,7 +157,6 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
             <Input
               {...form.register('code', {
                 onChange: (e) => {
-                  setCodeTouched(true);
                   setCodeError(null);
                   e.target.value = e.target.value.toUpperCase();
                 },
@@ -181,6 +184,26 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
             {...form.register('description', {
               setValueAs: (v) => (v === '' ? null : v),
             })}
+          />
+        </FormField>
+        <FormField
+          label="Active"
+          hint="When off, the product is hidden from the storefront entirely."
+        >
+          <Toggle
+            checked={form.watch('isActive')}
+            onChange={(next) => form.setValue('isActive', next, { shouldDirty: true })}
+            ariaLabel="Active"
+          />
+        </FormField>
+        <FormField
+          label="Show on home"
+          hint="When on, this product appears on the storefront home page."
+        >
+          <Toggle
+            checked={form.watch('showOnHome')}
+            onChange={(next) => form.setValue('showOnHome', next, { shouldDirty: true })}
+            ariaLabel="Show on home"
           />
         </FormField>
         <FormField label="Variant axes" hint="Pick the criteria this group's variants will vary across">

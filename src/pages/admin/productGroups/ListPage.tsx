@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useDeleteProductGroupMutation,
   useGetProductGroupsQuery,
+  useUpdateProductGroupMutation,
 } from '@/store/api/productGroupsApi';
 import { useGetCategoriesQuery } from '@/store/api/categoriesApi';
 import { Badge } from '@/components/ui/Badge';
@@ -15,6 +16,7 @@ import { KebabMenu } from '@/components/ui/KebabMenu';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Toggle } from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/table/DataTable';
@@ -46,6 +48,7 @@ export default function ProductGroupsListPage() {
   const groupsQ = useGetProductGroupsQuery();
   const catsQ = useGetCategoriesQuery();
   const [deleteGroup] = useDeleteProductGroupMutation();
+  const [updateGroup] = useUpdateProductGroupMutation();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -140,6 +143,22 @@ export default function ProductGroupsListPage() {
       toast(`“${confirm.name}” deleted.`, 'ok');
     } catch {
       toast('Couldn’t delete — try again.', 'err');
+    }
+  }
+
+  async function toggleShowOnHome(g: ProductGroup, next: boolean) {
+    try {
+      await updateGroup({ id: g.id, data: { showOnHome: next } }).unwrap();
+    } catch {
+      toast('Couldn’t update — try again.', 'err');
+    }
+  }
+
+  async function toggleActive(g: ProductGroup, next: boolean) {
+    try {
+      await updateGroup({ id: g.id, data: { isActive: next } }).unwrap();
+    } catch {
+      toast('Couldn’t update — try again.', 'err');
     }
   }
 
@@ -274,6 +293,32 @@ export default function ProductGroupsListPage() {
                     <span className="text-sm text-ink-400">—</span>
                   );
                 },
+              },
+              {
+                header: 'Active',
+                className: 'w-20',
+                cell: (g) => (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Toggle
+                      checked={g.is_active}
+                      onChange={(next) => void toggleActive(g, next)}
+                      ariaLabel={`${g.name} active`}
+                    />
+                  </div>
+                ),
+              },
+              {
+                header: 'Show on home',
+                className: 'w-32',
+                cell: (g) => (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Toggle
+                      checked={g.show_on_home}
+                      onChange={(next) => void toggleShowOnHome(g, next)}
+                      ariaLabel={`Show ${g.name} on home`}
+                    />
+                  </div>
+                ),
               },
               {
                 header: 'Date added',
