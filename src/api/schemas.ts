@@ -58,7 +58,7 @@ export const criterionFormSchema = z
   });
 export type CriterionFormValues = z.infer<typeof criterionFormSchema>;
 
-// Admin-supplied "ID" code (SKU-shaped): uppercase letters, digits, dashes, 3–60 chars.
+// Admin-supplied "Code" (SKU-shaped): uppercase letters, digits, dashes, 3–60 chars.
 export const productGroupCodeSchema = z
   .string()
   .min(3, 'Min 3 characters')

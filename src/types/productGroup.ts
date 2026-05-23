@@ -3,7 +3,7 @@ export interface ProductGroup {
   category_id: string;
   name: string;
   slug: string;
-  /** Admin-supplied identifier shown as "ID" in the back-office. Distinct from `id` (UUID). */
+  /** Admin-supplied identifier shown as "Code" in the back-office. Distinct from `id` (UUID). */
   code: string;
   description: string | null;
   created_at: string;

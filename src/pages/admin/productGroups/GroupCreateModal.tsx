@@ -107,9 +107,9 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
     } catch (err: unknown) {
       const e = err as { status?: number; data?: { details?: string } };
       if (e.status === 409 && e.data?.details === 'product_groups_code_key') {
-        setCodeError('A product with this ID already exists.');
+        setCodeError('A product with this code already exists.');
       } else if (e.status === 409) {
-        toast('Slug or ID already in use.', 'err');
+        toast('Slug or code already in use.', 'err');
       } else {
         toast('Couldn’t create — try again.', 'err');
       }
@@ -145,7 +145,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
             />
           </FormField>
           <FormField
-            label="ID"
+            label="Code"
             required
             error={codeError ?? form.formState.errors.code?.message}
             hint="Internal company identifier"

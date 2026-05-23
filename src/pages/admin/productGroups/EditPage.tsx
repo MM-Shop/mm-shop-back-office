@@ -131,7 +131,7 @@ export default function ProductGroupEditPage() {
     } catch (err: unknown) {
       const e = err as { status?: number; data?: { details?: string } };
       if (e.status === 409 && e.data?.details === 'product_groups_code_key') {
-        setCodeError('A product with this ID already exists.');
+        setCodeError('A product with this code already exists.');
       } else {
         toast('Couldn’t save — try again.', 'err');
       }
@@ -241,7 +241,7 @@ export default function ProductGroupEditPage() {
                   </div>
                 </FormField>
                 <FormField
-                  label="ID"
+                  label="Code"
                   required
                   error={codeError ?? form.formState.errors.code?.message}
                   hint="Internal company identifier"
