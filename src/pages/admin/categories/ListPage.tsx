@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/table/DataTable';
+import { resolveImageUrl } from '@/utils/imageUrl';
 import type { CategoryTreeNode } from '@/types/category';
 import { CategoryModal, type CategoryEditTarget } from './CategoryModal';
 
@@ -22,6 +23,7 @@ interface CategoryRow {
   parentId: string | null;
   parentName: string | null;
   sortOrder: number;
+  imageUrl: string | null;
   childrenCount: number;
 }
 
@@ -38,6 +40,7 @@ function flattenForTable(
       parentId: n.parentId,
       parentName,
       sortOrder: n.sortOrder,
+      imageUrl: n.imageUrl,
       childrenCount: n.children.length,
     });
     out.push(...flattenForTable(n.children, n.name));
@@ -56,7 +59,7 @@ export default function CategoriesListPage() {
   const rows = data ? flattenForTable(data) : [];
 
   function openNew() {
-    setEditing({ id: null, name: '', slug: '', parentId: null, sortOrder: 0 });
+    setEditing({ id: null, name: '', slug: '', parentId: null, sortOrder: 0, imageUrl: null });
   }
   function openEdit(c: CategoryRow) {
     setEditing({
@@ -65,6 +68,7 @@ export default function CategoriesListPage() {
       slug: c.slug,
       parentId: c.parentId,
       sortOrder: c.sortOrder,
+      imageUrl: c.imageUrl,
     });
   }
 
@@ -105,9 +109,17 @@ export default function CategoriesListPage() {
               header: 'Name',
               cell: (c) => (
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-8 w-8 rounded-lg bg-cream-100 grid place-items-center text-ink-600 shrink-0">
-                    <Icon name="layers" size={14} />
-                  </div>
+                  {c.imageUrl ? (
+                    <img
+                      src={resolveImageUrl(c.imageUrl)}
+                      alt={c.name}
+                      className="h-8 w-8 rounded-lg object-cover bg-cream-100 shrink-0"
+                    />
+                  ) : (
+                    <div className="h-8 w-8 rounded-lg bg-cream-100 grid place-items-center text-ink-600 shrink-0">
+                      <Icon name="layers" size={14} />
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <div className="font-medium text-ink-900 truncate">{c.name}</div>
                     <div className="text-xs text-ink-500 font-mono truncate">/{c.slug}</div>

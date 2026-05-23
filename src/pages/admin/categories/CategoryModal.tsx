@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   useCreateCategoryMutation,
+  useDeleteCategoryImageMutation,
   useUpdateCategoryMutation,
+  useUploadCategoryImageMutation,
 } from '@/store/api/categoriesApi';
 import { categoryFormSchema, type CategoryFormValues } from '@/api/schemas';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { FormField } from '@/components/form/FormField';
+import { resolveImageUrl } from '@/utils/imageUrl';
 import { slugify } from '@/utils/slug';
 import type { CategoryTreeNode } from '@/types/category';
 
@@ -20,7 +24,11 @@ export interface CategoryEditTarget {
   slug: string;
   parentId: string | null;
   sortOrder: number;
+  imageUrl: string | null;
 }
+
+const ACCEPTED_MIME = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_BYTES = 5 * 1024 * 1024;
 
 export interface CategoryModalProps {
   open: boolean;
@@ -38,11 +46,23 @@ function flatten(nodes: CategoryTreeNode[], depth = 0): { id: string; label: str
   return out;
 }
 
+function findById(nodes: CategoryTreeNode[], id: string): CategoryTreeNode | undefined {
+  for (const n of nodes) {
+    if (n.id === id) return n;
+    const inner = findById(n.children, id);
+    if (inner) return inner;
+  }
+  return undefined;
+}
+
 export function CategoryModal({ open, target, categories, onClose }: CategoryModalProps) {
   const [createCategory, createMut] = useCreateCategoryMutation();
   const [updateCategory, updateMut] = useUpdateCategoryMutation();
+  const [uploadImage, uploadMut] = useUploadCategoryImageMutation();
+  const [deleteImage, deleteImageMut] = useDeleteCategoryImageMutation();
   const toast = useToast();
   const [slugTouched, setSlugTouched] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
@@ -70,6 +90,10 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
   const flat = flatten(categories).filter((c) => c.id !== target?.id);
   const editing = !!target?.id;
   const submitting = createMut.isLoading || updateMut.isLoading;
+  // Live image URL, so the preview refreshes after upload/delete without remounting.
+  const liveImageUrl = target?.id
+    ? findById(categories, target.id)?.imageUrl ?? null
+    : target?.imageUrl ?? null;
 
   // Auto-generate slug from name unless user has touched it
   const nameValue = form.watch('name');
@@ -79,6 +103,36 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nameValue, slugTouched]);
+
+  async function handleImageFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-picking the same file
+    if (!file || !target?.id) return;
+    if (!ACCEPTED_MIME.includes(file.type)) {
+      toast('Unsupported file type — use PNG, JPG, or WebP.', 'err');
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      toast('Image is over 5 MB.', 'err');
+      return;
+    }
+    try {
+      await uploadImage({ id: target.id, file }).unwrap();
+      toast('Image updated.', 'ok');
+    } catch {
+      toast('Couldn’t upload image — try again.', 'err');
+    }
+  }
+
+  async function handleImageClear() {
+    if (!target?.id) return;
+    try {
+      await deleteImage(target.id).unwrap();
+      toast('Image removed.', 'ok');
+    } catch {
+      toast('Couldn’t remove image — try again.', 'err');
+    }
+  }
 
   async function onSubmit(values: CategoryFormValues) {
     try {
@@ -167,6 +221,57 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
             {...form.register('sortOrder', { valueAsNumber: true })}
             className="w-32"
           />
+        </FormField>
+        <FormField
+          label="Image"
+          hint={
+            editing
+              ? 'Optional cover image (PNG, JPG, or WebP — up to 5 MB).'
+              : 'Save the category first, then come back to upload an image.'
+          }
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 rounded-lg overflow-hidden bg-cream-100 grid place-items-center text-ink-400 shrink-0">
+              {liveImageUrl ? (
+                <img
+                  src={resolveImageUrl(liveImageUrl)}
+                  alt={target?.name || 'Category image'}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Icon name="layers" size={20} />
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={ACCEPTED_MIME.join(',')}
+                onChange={handleImageFile}
+                className="hidden"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={!editing || uploadMut.isLoading}
+              >
+                {liveImageUrl ? 'Replace' : 'Upload'}
+              </Button>
+              {liveImageUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleImageClear}
+                  disabled={deleteImageMut.isLoading}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          </div>
         </FormField>
         {/* Submit happens via the footer Save button. The hidden <button> here ensures Enter submits. */}
         <button type="submit" className="hidden" />

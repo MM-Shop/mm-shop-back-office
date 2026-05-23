@@ -100,7 +100,7 @@ export default function VariantEditPage() {
       setForm({
         sku: generateSku(groupSlug),
         name: detailQ.data.group.name,
-        stockQty: null,
+        stockQty: 1,
         isActive: true,
         criteria,
       });

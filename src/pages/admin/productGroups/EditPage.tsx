@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/Input';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
+import { Toggle } from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FormField } from '@/components/form/FormField';
@@ -64,6 +65,8 @@ export default function ProductGroupEditPage() {
       code: '',
       categoryId: '',
       description: null,
+      showOnHome: false,
+      isActive: true,
       criteriaIds: [],
     },
   });
@@ -81,6 +84,8 @@ export default function ProductGroupEditPage() {
         code: detail.group.code,
         categoryId: detail.group.category_id,
         description: detail.group.description,
+        showOnHome: detail.group.show_on_home,
+        isActive: detail.group.is_active,
         criteriaIds: detail.criteriaConfig.map((c) => c.criteria_definition_id),
       });
     }
@@ -116,6 +121,8 @@ export default function ProductGroupEditPage() {
           code: values.code,
           categoryId: values.categoryId,
           description: values.description ?? null,
+          showOnHome: values.showOnHome,
+          isActive: values.isActive,
         },
       }).unwrap();
 
@@ -275,6 +282,26 @@ export default function ProductGroupEditPage() {
                   {...form.register('description', {
                     setValueAs: (v) => (v === '' ? null : v),
                   })}
+                />
+              </FormField>
+              <FormField
+                label="Active"
+                hint="When off, the product is hidden from the storefront entirely."
+              >
+                <Toggle
+                  checked={form.watch('isActive')}
+                  onChange={(next) => form.setValue('isActive', next, { shouldDirty: true })}
+                  ariaLabel="Active"
+                />
+              </FormField>
+              <FormField
+                label="Show on home"
+                hint="When on, this product appears on the storefront home page."
+              >
+                <Toggle
+                  checked={form.watch('showOnHome')}
+                  onChange={(next) => form.setValue('showOnHome', next, { shouldDirty: true })}
+                  ariaLabel="Show on home"
                 />
               </FormField>
             </div>

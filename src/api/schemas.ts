@@ -72,6 +72,8 @@ export const productGroupFormSchema = z.object({
   code: productGroupCodeSchema,
   categoryId: z.string().uuid('Pick a category'),
   description: z.string().max(2000).nullable().optional(),
+  showOnHome: z.boolean(),
+  isActive: z.boolean(),
   criteriaIds: z.array(z.string().uuid()).optional(),
 });
 export type ProductGroupFormValues = z.infer<typeof productGroupFormSchema>;

@@ -6,6 +6,8 @@ export interface ProductGroup {
   /** Admin-supplied identifier shown as "Code" in the back-office. Distinct from `id` (UUID). */
   code: string;
   description: string | null;
+  show_on_home: boolean;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
   /** Present on listing responses; first variant's first image URL or null. */
@@ -50,6 +52,8 @@ export interface CreateProductGroupRequest {
   slug: string;
   code: string;
   description?: string | null;
+  showOnHome?: boolean;
+  isActive?: boolean;
   criteriaIds?: string[];
 }
 
@@ -59,6 +63,8 @@ export interface UpdateProductGroupRequest {
   slug?: string;
   code?: string;
   description?: string | null;
+  showOnHome?: boolean;
+  isActive?: boolean;
 }
 
 export interface UpdateGroupCriteriaRequest {
