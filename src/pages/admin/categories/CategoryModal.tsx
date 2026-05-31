@@ -7,6 +7,12 @@ import {
   useUpdateCategoryMutation,
   useUploadCategoryImageMutation,
 } from '@/store/api/categoriesApi';
+import {
+  useGetCategoryTranslationsQuery,
+  useUpsertCategoryTranslationMutation,
+  useDeleteCategoryTranslationMutation,
+} from '@/store/api/translationsApi';
+import { TranslationSection } from '@/components/admin/TranslationSection';
 import { categoryFormSchema, type CategoryFormValues } from '@/api/schemas';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -60,6 +66,9 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
   const [updateCategory, updateMut] = useUpdateCategoryMutation();
   const [uploadImage, uploadMut] = useUploadCategoryImageMutation();
   const [deleteImage, deleteImageMut] = useDeleteCategoryImageMutation();
+  const translationsQ = useGetCategoryTranslationsQuery(target?.id ?? '', { skip: !target?.id });
+  const [upsertTranslation, upsertTranslationMut] = useUpsertCategoryTranslationMutation();
+  const [deleteTranslation, deleteTranslationMut] = useDeleteCategoryTranslationMutation();
   const toast = useToast();
   const [slugTouched, setSlugTouched] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -222,6 +231,25 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
             className="w-32"
           />
         </FormField>
+        {editing && (
+          <div className="pt-2 border-t border-cream-200">
+            <div className="text-sm font-medium text-ink-800 mb-3">Translations</div>
+            <TranslationSection
+              translations={translationsQ.data ?? []}
+              fields="name-only"
+              onUpsert={async (locale, name) => {
+                await upsertTranslation({ categoryId: target!.id!, locale, data: { name } }).unwrap();
+                toast('Translation saved.', 'ok');
+              }}
+              onDelete={async (locale) => {
+                await deleteTranslation({ categoryId: target!.id!, locale }).unwrap();
+                toast('Translation removed.', 'ok');
+              }}
+              isUpsertLoading={upsertTranslationMut.isLoading}
+              isDeleteLoading={deleteTranslationMut.isLoading}
+            />
+          </div>
+        )}
         <FormField
           label="Image"
           hint={

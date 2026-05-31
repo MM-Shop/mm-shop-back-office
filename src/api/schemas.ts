@@ -95,6 +95,25 @@ export const variantFormSchema = z.object({
 });
 export type VariantFormValues = z.infer<typeof variantFormSchema>;
 
+// --- Translation forms ---
+export const ADMIN_SUPPORTED_LOCALES = ['hy'] as const;
+export type AdminSupportedLocale = (typeof ADMIN_SUPPORTED_LOCALES)[number];
+
+export const LOCALE_LABELS: Record<AdminSupportedLocale, string> = {
+  hy: 'Armenian',
+};
+
+export const categoryTranslationFormSchema = z.object({
+  name: z.string().min(1, 'Required').max(255, 'Max 255 characters'),
+});
+export type CategoryTranslationFormValues = z.infer<typeof categoryTranslationFormSchema>;
+
+export const productGroupTranslationFormSchema = z.object({
+  name: z.string().min(1, 'Required').max(255, 'Max 255 characters'),
+  description: z.string().max(2000, 'Max 2000 characters').nullable().optional(),
+});
+export type ProductGroupTranslationFormValues = z.infer<typeof productGroupTranslationFormSchema>;
+
 // --- Admin user form ---
 export const adminUserFormSchema = z.object({
   username: z.string().min(3).max(100),

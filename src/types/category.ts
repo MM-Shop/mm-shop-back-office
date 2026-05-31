@@ -31,3 +31,16 @@ export interface CategoryRow {
   created_at: string;
   updated_at: string;
 }
+
+export interface CategoryTranslation {
+  id: string;
+  category_id: string;
+  locale: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UpsertCategoryTranslationRequest {
+  name: string;
+}

@@ -73,3 +73,18 @@ export interface UpdateGroupCriteriaRequest {
     sortOrder?: number;
   }>;
 }
+
+export interface ProductGroupTranslation {
+  id: string;
+  product_group_id: string;
+  locale: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UpsertProductGroupTranslationRequest {
+  name: string;
+  description?: string | null;
+}
