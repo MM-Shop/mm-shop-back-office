@@ -5,6 +5,12 @@ import {
   useCreateCriteriaMutation,
   useUpdateCriteriaMutation,
 } from '@/store/api/criteriaApi';
+import {
+  useGetCriteriaTranslationsQuery,
+  useUpsertCriteriaTranslationMutation,
+  useDeleteCriteriaTranslationMutation,
+} from '@/store/api/translationsApi';
+import { TranslationSection } from '@/components/admin/TranslationSection';
 import { criterionFormSchema, type CriterionFormValues } from '@/api/schemas';
 import { Button } from '@/components/ui/Button';
 import { ColorPicker } from '@/components/ui/ColorPicker';
@@ -40,6 +46,9 @@ interface InternalForm extends CriterionFormValues {
 export function CriterionModal({ open, target, inUse, onClose }: CriterionModalProps) {
   const [createCriteria, createMut] = useCreateCriteriaMutation();
   const [updateCriteria, updateMut] = useUpdateCriteriaMutation();
+  const translationsQ = useGetCriteriaTranslationsQuery(target?.id ?? '', { skip: !target?.id });
+  const [upsertTranslation, upsertTranslationMut] = useUpsertCriteriaTranslationMutation();
+  const [deleteTranslation, deleteTranslationMut] = useDeleteCriteriaTranslationMutation();
   const toast = useToast();
   const [slugTouched, setSlugTouched] = useState(false);
 
@@ -326,6 +335,25 @@ export function CriterionModal({ open, target, inUse, onClose }: CriterionModalP
           </div>
         )}
 
+        {editing && (
+          <div className="pt-2 border-t border-cream-200">
+            <div className="text-sm font-medium text-ink-800 mb-3">Translations</div>
+            <TranslationSection
+              translations={translationsQ.data ?? []}
+              fields="name-only"
+              onUpsert={async (locale, name) => {
+                await upsertTranslation({ criteriaId: target!.id, locale, data: { name } }).unwrap();
+                toast('Translation saved.', 'ok');
+              }}
+              onDelete={async (locale) => {
+                await deleteTranslation({ criteriaId: target!.id, locale }).unwrap();
+                toast('Translation removed.', 'ok');
+              }}
+              isUpsertLoading={upsertTranslationMut.isLoading}
+              isDeleteLoading={deleteTranslationMut.isLoading}
+            />
+          </div>
+        )}
         <button type="submit" className="hidden" />
       </form>
     </Modal>

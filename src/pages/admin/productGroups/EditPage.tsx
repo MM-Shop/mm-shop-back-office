@@ -8,6 +8,12 @@ import {
   useUpdateGroupCriteriaMutation,
   useUpdateProductGroupMutation,
 } from '@/store/api/productGroupsApi';
+import {
+  useGetProductGroupTranslationsQuery,
+  useUpsertProductGroupTranslationMutation,
+  useDeleteProductGroupTranslationMutation,
+} from '@/store/api/translationsApi';
+import { TranslationSection } from '@/components/admin/TranslationSection';
 import { useGetCategoriesQuery } from '@/store/api/categoriesApi';
 import { useGetCriteriaQuery } from '@/store/api/criteriaApi';
 import { productGroupFormSchema, type ProductGroupFormValues } from '@/api/schemas';
@@ -54,6 +60,9 @@ export default function ProductGroupEditPage() {
   const [updateCriteria, criteriaMut] = useUpdateGroupCriteriaMutation();
   const [deleteGroup, deleteMut] = useDeleteProductGroupMutation();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const translationsQ = useGetProductGroupTranslationsQuery(id ?? '', { skip: !id });
+  const [upsertTranslation, upsertTranslationMut] = useUpsertProductGroupTranslationMutation();
+  const [deleteTranslation, deleteTranslationMut] = useDeleteProductGroupTranslationMutation();
 
   const flatCats = catsQ.data ? flatten(catsQ.data) : [];
 
@@ -305,6 +314,27 @@ export default function ProductGroupEditPage() {
                 />
               </FormField>
             </div>
+          </section>
+
+          <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">
+            <h3 className="font-display text-xl mb-1">Translations</h3>
+            <p className="text-sm text-ink-500 mb-4">
+              Provide translated name and description for each supported language.
+            </p>
+            <TranslationSection
+              translations={translationsQ.data ?? []}
+              fields="name-and-description"
+              onUpsert={async (locale, name, description) => {
+                await upsertTranslation({ groupId: id!, locale, data: { name, description } }).unwrap();
+                toast('Translation saved.', 'ok');
+              }}
+              onDelete={async (locale) => {
+                await deleteTranslation({ groupId: id!, locale }).unwrap();
+                toast('Translation removed.', 'ok');
+              }}
+              isUpsertLoading={upsertTranslationMut.isLoading}
+              isDeleteLoading={deleteTranslationMut.isLoading}
+            />
           </section>
 
           <section className="rounded-2xl border border-cream-200 bg-cream-50 p-6">

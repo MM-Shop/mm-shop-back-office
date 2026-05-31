@@ -26,3 +26,16 @@ export interface UpdateCriteriaRequest {
   valueConfig?: Record<string, unknown>;
   sortOrder?: number;
 }
+
+export interface CriteriaTranslation {
+  id: string;
+  criteria_definition_id: string;
+  locale: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UpsertCriteriaTranslationRequest {
+  name: string;
+}
