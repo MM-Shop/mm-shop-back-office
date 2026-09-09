@@ -98,9 +98,8 @@ export function AdminHeader() {
               </div>
             )}
           </div>
-          <Link to="/admin" className="flex items-center gap-2.5 shrink-0" aria-label="NUK - Armenia Admin">
+          <Link to="/admin" className="flex items-center gap-2.5 shrink-0" aria-label="NUK Admin">
             <img src="/logo.png" alt="NUK" className="h-8 w-8 object-cover rounded-full" />
-            <span className="font-display text-xl tracking-tight whitespace-nowrap">- Armenia</span>
             <Badge tone="ink" className="ml-1">
               Admin
             </Badge>

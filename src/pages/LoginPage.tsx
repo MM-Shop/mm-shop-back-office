@@ -35,7 +35,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 mb-8 justify-center">
           <img src="/logo.png" alt="NUK" className="h-10 w-10 object-contain" />
-          <span className="font-display text-2xl tracking-tight">NUK - Armenia · Admin</span>
+          <span className="font-display text-2xl tracking-tight">NUK · Admin</span>
         </div>
         <div className="rounded-2xl border border-cream-200 bg-cream-50 shadow-card p-6">
           <h1 className="font-display text-3xl mb-1">Sign in</h1>
