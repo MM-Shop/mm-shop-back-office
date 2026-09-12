@@ -11,6 +11,8 @@ import ProductGroupEditPage from '@/pages/admin/productGroups/EditPage';
 import ProductGroupVariantsPage from '@/pages/admin/productGroups/VariantsPage';
 import VariantEditPage from '@/pages/admin/variants/EditPage';
 import AdminUsersListPage from '@/pages/admin/users/ListPage';
+import ContactsPage from '@/pages/admin/contacts/ListPage';
+import HomeSettingsPage from '@/pages/admin/home/SettingsPage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
       { path: 'product-groups/:id/variants', element: <ProductGroupVariantsPage /> },
       { path: 'product-groups/:id/variants/new', element: <VariantEditPage /> },
       { path: 'product-groups/:id/variants/:variantId', element: <VariantEditPage /> },
+      { path: 'home', element: <HomeSettingsPage /> },
+      { path: 'contacts', element: <ContactsPage /> },
       { path: 'users', element: <AdminUsersListPage /> },
     ],
   },

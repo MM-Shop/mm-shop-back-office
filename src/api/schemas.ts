@@ -123,3 +123,50 @@ export const adminUserFormSchema = z.object({
   isActive: z.boolean(),
 });
 export type AdminUserFormValues = z.infer<typeof adminUserFormSchema>;
+
+// --- Contacts form ---
+//
+// One row per contact kind. A row may be blank only while it is hidden — a
+// visible contact with no value would render as a dead link in the footer.
+// Social rows take a handle, not a URL: the storefront builds the href.
+
+const HANDLE_RE = /^@?[A-Za-z0-9._-]{1,60}$/;
+const PHONE_RE = /^\+?[\d\s()-]{5,24}$/;
+
+function contactRow(check: (value: string) => string | null) {
+  return z
+    .object({
+      value: z.string().max(255, 'Max 255 characters'),
+      isVisible: z.boolean(),
+    })
+    .superRefine((row, ctx) => {
+      const trimmed = row.value.trim();
+      if (!trimmed) {
+        if (row.isVisible) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['value'],
+            message: 'Add a value, or hide this item',
+          });
+        }
+        return;
+      }
+      const message = check(trimmed);
+      if (message) ctx.addIssue({ code: 'custom', path: ['value'], message });
+    });
+}
+
+const handleCheck = (v: string) =>
+  HANDLE_RE.test(v) ? null : 'Use a handle like @nukarmenia, not a full URL';
+
+export const contactsFormSchema = z.object({
+  phone: contactRow((v) =>
+    PHONE_RE.test(v) ? null : 'Use digits, spaces and + - ( ) only',
+  ),
+  email: contactRow((v) =>
+    z.email().safeParse(v).success ? null : 'Enter a valid email address',
+  ),
+  instagram: contactRow(handleCheck),
+  facebook: contactRow(handleCheck),
+});
+export type ContactsFormValues = z.infer<typeof contactsFormSchema>;

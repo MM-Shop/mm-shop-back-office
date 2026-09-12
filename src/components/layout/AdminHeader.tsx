@@ -16,6 +16,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Categories', to: '/admin/categories' },
   { label: 'Criteria', to: '/admin/criteria' },
   { label: 'Products', to: '/admin/product-groups' },
+  { label: 'Home page', to: '/admin/home' },
+  { label: 'Contacts', to: '/admin/contacts' },
   { label: 'Admin users', to: '/admin/users' },
 ];
 

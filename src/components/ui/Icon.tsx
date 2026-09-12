@@ -27,6 +27,10 @@ export type IconName =
   | 'truck'
   | 'leaf'
   | 'alert'
+  | 'phone'
+  | 'mail'
+  | 'instagram'
+  | 'facebook'
   | 'g-pacifier'
   | 'g-bottle'
   | 'g-cup'
@@ -232,6 +236,33 @@ export function Icon({ name, size = 20, className, strokeWidth = 1.5, ...rest }:
         <svg {...props}>
           <path d="M12 4 2 20h20L12 4Z" />
           <path d="M12 10v5M12 18h.01" />
+        </svg>
+      );
+    case 'phone':
+      return (
+        <svg {...props}>
+          <path d="M5 4h3l2 5-2 1c1 2.5 3 4.5 5.5 5.5l1-2 5 2v3a2 2 0 0 1-2 2A14 14 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+        </svg>
+      );
+    case 'mail':
+      return (
+        <svg {...props}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      );
+    case 'instagram':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'facebook':
+      return (
+        <svg {...props}>
+          <path d="M14 8.5V7a1.5 1.5 0 0 1 1.5-1.5H17V3h-2.2A3.8 3.8 0 0 0 11 6.8v1.7H9V11h2v10h3V11h2.2l.8-2.5H14Z" />
         </svg>
       );
     case 'g-pacifier':
