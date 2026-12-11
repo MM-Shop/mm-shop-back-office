@@ -60,10 +60,10 @@ export default function DashboardPage() {
         <ErrorBlock onRetry={() => void groupsQ.refetch()} />
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             {isLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <Skeleton key={i} className="h-24 rounded-xl" />
               ))
             ) : (
               <>

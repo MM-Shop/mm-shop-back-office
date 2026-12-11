@@ -35,7 +35,7 @@ export default function ProductGroupVariantsPage() {
   const navigate = useNavigate();
   const detailQ = useGetProductGroupQuery(id ?? '', { skip: !id });
   const [updateProduct] = useUpdateProductMutation();
-  const [deleteProduct, deleteMut] = useDeleteProductMutation();
+  const [deleteProduct] = useDeleteProductMutation();
   const toast = useToast();
 
   const [confirm, setConfirm] = useState<ProductVariant | null>(null);
@@ -208,7 +208,7 @@ export default function ProductGroupVariantsPage() {
                   <Toggle
                     checked={v.is_active}
                     onChange={() => toggleActive(v)}
-                    disabled={pendingActiveId === v.id}
+                    loading={pendingActiveId === v.id}
                     ariaLabel={`Toggle active for ${v.sku}`}
                   />
                 </div>
@@ -248,9 +248,6 @@ export default function ProductGroupVariantsPage() {
         onClose={() => setConfirm(null)}
         onConfirm={handleDelete}
       />
-
-      {/* Just to silence unused import for deleteMut.isLoading; the kebab close handles this. */}
-      <span className="hidden">{deleteMut.isLoading ? 'deleting' : ''}</span>
     </>
   );
 }

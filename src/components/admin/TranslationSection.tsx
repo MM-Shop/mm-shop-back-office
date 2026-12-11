@@ -81,6 +81,16 @@ function LocaleCard({
   isDeleteLoading,
 }: LocaleCardProps) {
   const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  async function handleRemove() {
+    setRemoving(true);
+    try {
+      await onDelete(locale);
+    } finally {
+      setRemoving(false);
+    }
+  }
 
   if (!editing) {
     return (
@@ -113,8 +123,9 @@ function LocaleCard({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void onDelete(locale)}
+              onClick={() => void handleRemove()}
               disabled={isDeleteLoading}
+              loading={removing}
             >
               Remove
             </Button>
@@ -198,7 +209,7 @@ function EditCard({
               type="button"
               variant="accent"
               size="sm"
-              disabled={isLoading}
+              loading={isLoading}
               onClick={() => void nameOnlyForm.handleSubmit(handleNameOnly)()}
             >
               {isLoading ? 'Saving…' : 'Save'}
@@ -226,7 +237,7 @@ function EditCard({
               type="button"
               variant="accent"
               size="sm"
-              disabled={isLoading}
+              loading={isLoading}
               onClick={() => void fullForm.handleSubmit(handleFull)()}
             >
               {isLoading ? 'Saving…' : 'Save'}

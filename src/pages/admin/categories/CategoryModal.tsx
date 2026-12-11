@@ -184,7 +184,7 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
           <Button
             variant="accent"
             onClick={form.handleSubmit(onSubmit)}
-            disabled={submitting}
+            loading={submitting}
           >
             {submitting ? 'Saving…' : 'Save category'}
           </Button>
@@ -283,7 +283,8 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
                 variant="outline"
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={!editing || uploadMut.isLoading}
+                disabled={!editing || deleteImageMut.isLoading}
+                loading={uploadMut.isLoading}
               >
                 {liveImageUrl ? 'Replace' : 'Upload'}
               </Button>
@@ -293,7 +294,8 @@ export function CategoryModal({ open, target, categories, onClose }: CategoryMod
                   variant="ghost"
                   size="sm"
                   onClick={handleImageClear}
-                  disabled={deleteImageMut.isLoading}
+                  disabled={uploadMut.isLoading}
+                  loading={deleteImageMut.isLoading}
                 >
                   Remove
                 </Button>

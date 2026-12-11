@@ -227,7 +227,8 @@ export default function ProductGroupEditPage() {
               variant="accent"
               size="md"
               onClick={form.handleSubmit(onSave)}
-              disabled={submitting || !form.formState.isDirty}
+              disabled={!form.formState.isDirty}
+              loading={submitting}
             >
               {submitting ? 'Saving…' : 'Save changes'}
             </Button>

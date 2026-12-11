@@ -131,7 +131,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} disabled={submitting}>
+          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} loading={submitting}>
             {submitting ? 'Creating…' : 'Create Product'}
           </Button>
         </>

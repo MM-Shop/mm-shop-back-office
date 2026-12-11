@@ -87,7 +87,7 @@ export function AdminHeader() {
                     onClick={() => setNavOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center px-3 h-9 text-sm transition',
+                        'flex items-center px-3 h-9 text-sm font-semibold transition',
                         isActive
                           ? 'bg-ink-900 text-cream-50'
                           : 'text-ink-700 hover:bg-cream-100',
@@ -114,7 +114,7 @@ export function AdminHeader() {
                 end={l.end}
                 className={({ isActive }) =>
                   cn(
-                    'h-9 px-3 rounded-lg text-sm flex items-center transition',
+                    'h-9 px-3 rounded-lg text-sm font-semibold flex items-center transition',
                     isActive
                       ? 'bg-ink-900 text-cream-50'
                       : 'text-ink-700 hover:bg-cream-100',

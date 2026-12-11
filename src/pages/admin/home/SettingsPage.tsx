@@ -105,9 +105,9 @@ export default function HomeSettingsPage() {
                   variant="accent"
                   size="md"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadMut.isLoading}
+                  loading={uploadMut.isLoading}
                 >
-                  <Icon name="plus" size={16} />
+                  {!uploadMut.isLoading && <Icon name="plus" size={16} />}
                   {uploadMut.isLoading
                     ? 'Uploading…'
                     : heroImageUrl

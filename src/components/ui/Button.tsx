@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { cn } from '@/utils/classNames';
+import { Spinner } from './Spinner';
 
 export type ButtonVariant =
   | 'primary'
@@ -14,6 +15,8 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Shows a spinner and disables the button while a request is in flight. */
+  loading?: boolean;
   children?: ReactNode;
 }
 
@@ -52,15 +55,20 @@ export function Button({
   variant = 'primary',
   size = 'md',
   className,
+  loading = false,
+  disabled,
   children,
   ...rest
 }: ButtonProps) {
   return (
     <button
-      className={buildButtonClasses(variant, size, className)}
+      className={buildButtonClasses(variant, size, cn(loading && 'cursor-wait', className))}
       style={buttonInlineStyle(variant)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...rest}
     >
+      {loading && <Spinner size={size === 'sm' ? 14 : 16} />}
       {children}
     </button>
   );
