@@ -62,7 +62,7 @@ export default function LoginPage() {
                 {error}
               </div>
             )}
-            <Button type="submit" variant="accent" size="lg" disabled={loading}>
+            <Button type="submit" variant="accent" size="lg" loading={loading}>
               {loading ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>

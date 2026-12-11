@@ -60,10 +60,10 @@ export default function DashboardPage() {
         <ErrorBlock onRetry={() => void groupsQ.refetch()} />
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             {isLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <Skeleton key={i} className="h-24 rounded-xl" />
               ))
             ) : (
               <>
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                   href="http://localhost:5173"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm text-ink-600 hover:text-ink-900 mt-2 inline-flex items-center gap-1"
+                  className="text-sm text-ink-600 hover:text-ink-650 mt-2 inline-flex items-center gap-1"
                 >
                   View live storefront <Icon name="external" size={14} />
                 </a>
@@ -136,7 +136,7 @@ function RecentGroupsTable({ rows, categories, isLoading }: RecentGroupsTablePro
     <div className="rounded-2xl border border-cream-200 bg-cream-50 overflow-hidden">
       <div className="px-5 py-4 flex items-center justify-between border-b border-cream-200">
         <h3 className="font-display text-xl">Recently added</h3>
-        <Link to="/admin/product-groups" className="text-sm text-ink-600 hover:text-ink-900">
+        <Link to="/admin/product-groups" className="text-sm text-ink-600 hover:text-ink-650">
           View all
         </Link>
       </div>
@@ -172,7 +172,7 @@ function RecentGroupsTable({ rows, categories, isLoading }: RecentGroupsTablePro
                       <ProductImage image={img} className="h-10 w-10 rounded-lg shrink-0" size={40} />
                     )}
                     <div className="min-w-0">
-                      <div className="font-medium text-ink-900 group-hover:underline truncate">
+                      <div className="font-medium text-ink-650 group-hover:underline truncate">
                         {g.name}
                       </div>
                       <div className="text-xs text-ink-500 truncate">

@@ -230,7 +230,7 @@ export default function VariantEditPage() {
             >
               Cancel
             </Button>
-            <Button variant="accent" onClick={onSave} disabled={submitting || !canSave}>
+            <Button variant="accent" onClick={onSave} disabled={!canSave} loading={submitting}>
               {submitting ? 'Saving…' : editing ? 'Save variant' : 'Create variant'}
             </Button>
           </>

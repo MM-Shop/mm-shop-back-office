@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
@@ -8,7 +9,8 @@ export interface ConfirmDialogProps {
   body: string;
   confirmLabel?: string;
   destructive?: boolean;
-  onConfirm: () => void;
+  /** If this returns a promise, the dialog stays open with a spinner until it settles. */
+  onConfirm: () => void | Promise<unknown>;
   onClose: () => void;
 }
 
@@ -21,22 +23,39 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const [pending, setPending] = useState(false);
+
+  const close = () => {
+    if (!pending) onClose();
+  };
+
+  async function handleConfirm() {
+    const result = onConfirm();
+    if (result instanceof Promise) {
+      setPending(true);
+      try {
+        await result;
+      } finally {
+        setPending(false);
+      }
+    }
+    onClose();
+  }
+
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={close}
       title={title}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close} disabled={pending}>
             Cancel
           </Button>
           <Button
             variant={destructive ? 'danger' : 'primary'}
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
+            loading={pending}
+            onClick={() => void handleConfirm()}
           >
             {confirmLabel}
           </Button>

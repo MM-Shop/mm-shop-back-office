@@ -122,7 +122,7 @@ export function CriterionModal({ open, target, inUse, onClose }: CriterionModalP
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} disabled={submitting}>
+          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} loading={submitting}>
             {submitting ? 'Saving…' : 'Save criterion'}
           </Button>
         </>

@@ -97,7 +97,7 @@ export function AdminUserModal({ open, target, onClose }: AdminUserModalProps) {
           <Button
             variant="accent"
             onClick={form.handleSubmit(onSubmit)}
-            disabled={submitting}
+            loading={submitting}
           >
             {submitting ? 'Saving…' : 'Save'}
           </Button>

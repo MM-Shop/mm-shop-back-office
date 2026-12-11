@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 t.tone === 'err' ? 'bg-red-500' : 'bg-emerald-500',
               )}
             />
-            <span className="text-sm text-ink-900">{t.msg}</span>
+            <span className="text-sm text-ink-650">{t.msg}</span>
           </div>
         ))}
       </div>

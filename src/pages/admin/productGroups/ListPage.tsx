@@ -63,6 +63,7 @@ export default function ProductGroupsListPage() {
 
   const [creating, setCreating] = useState(false);
   const [confirm, setConfirm] = useState<ProductGroup | null>(null);
+  const [pendingToggles, setPendingToggles] = useState<Set<string>>(() => new Set());
 
   // Sync debounced search to URL
   useMemo(() => {
@@ -146,19 +147,23 @@ export default function ProductGroupsListPage() {
     }
   }
 
-  async function toggleShowOnHome(g: ProductGroup, next: boolean) {
+  async function toggleField(
+    g: ProductGroup,
+    field: 'isActive' | 'showOnHome',
+    next: boolean,
+  ) {
+    const key = `${g.id}:${field}`;
+    setPendingToggles((prev) => new Set(prev).add(key));
     try {
-      await updateGroup({ id: g.id, data: { showOnHome: next } }).unwrap();
+      await updateGroup({ id: g.id, data: { [field]: next } }).unwrap();
     } catch {
       toast('Couldn’t update — try again.', 'err');
-    }
-  }
-
-  async function toggleActive(g: ProductGroup, next: boolean) {
-    try {
-      await updateGroup({ id: g.id, data: { isActive: next } }).unwrap();
-    } catch {
-      toast('Couldn’t update — try again.', 'err');
+    } finally {
+      setPendingToggles((prev) => {
+        const s = new Set(prev);
+        s.delete(key);
+        return s;
+      });
     }
   }
 
@@ -271,7 +276,7 @@ export default function ProductGroupsListPage() {
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="font-medium text-ink-900 truncate">{g.name}</div>
+                        <div className="font-medium text-ink-650 truncate">{g.name}</div>
                         <div className="text-xs text-ink-500 font-mono truncate">
                           <span>{g.code}</span>
                           <span className="mx-1.5 text-ink-300">·</span>
@@ -301,7 +306,8 @@ export default function ProductGroupsListPage() {
                   <div onClick={(e) => e.stopPropagation()}>
                     <Toggle
                       checked={g.is_active}
-                      onChange={(next) => void toggleActive(g, next)}
+                      onChange={(next) => void toggleField(g, 'isActive', next)}
+                      loading={pendingToggles.has(`${g.id}:isActive`)}
                       ariaLabel={`${g.name} active`}
                     />
                   </div>
@@ -314,7 +320,8 @@ export default function ProductGroupsListPage() {
                   <div onClick={(e) => e.stopPropagation()}>
                     <Toggle
                       checked={g.show_on_home}
-                      onChange={(next) => void toggleShowOnHome(g, next)}
+                      onChange={(next) => void toggleField(g, 'showOnHome', next)}
+                      loading={pendingToggles.has(`${g.id}:showOnHome`)}
                       ariaLabel={`Show ${g.name} on home`}
                     />
                   </div>

@@ -301,8 +301,8 @@ function BooleanInput({ config, value, onChange, disabled }: TypedProps<Extract<
         className={cn(
           'px-4 h-8 rounded-md text-sm transition',
           isYes
-            ? 'bg-cream-50 shadow-softer text-ink-900'
-            : 'text-ink-600 hover:text-ink-900',
+            ? 'bg-cream-50 shadow-softer text-ink-650'
+            : 'text-ink-600 hover:text-ink-650',
         )}
       >
         Yes
@@ -316,8 +316,8 @@ function BooleanInput({ config, value, onChange, disabled }: TypedProps<Extract<
         className={cn(
           'px-4 h-8 rounded-md text-sm transition',
           isNo
-            ? 'bg-cream-50 shadow-softer text-ink-900'
-            : 'text-ink-600 hover:text-ink-900',
+            ? 'bg-cream-50 shadow-softer text-ink-650'
+            : 'text-ink-600 hover:text-ink-650',
         )}
       >
         No

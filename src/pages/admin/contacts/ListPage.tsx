@@ -136,9 +136,9 @@ export default function ContactsPage() {
             {CONTACT_KINDS.map((kind) => {
               const meta = KIND_META[kind];
               return (
-                <div key={kind} className="p-5 flex items-start gap-4">
+                <div key={kind} className="px-4 py-3 flex items-start gap-3">
                   <span
-                    className="h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-cream-100 text-ink-700"
+                    className="mt-[26px] h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-cream-100 text-ink-700"
                     aria-hidden="true"
                   >
                     <Icon name={meta.icon} size={18} />
@@ -183,7 +183,7 @@ export default function ContactsPage() {
           </div>
 
           <div className="mt-6 flex items-center gap-3">
-            <Button type="submit" variant="accent" size="md" disabled={isSaving}>
+            <Button type="submit" variant="accent" size="md" loading={isSaving}>
               {isSaving ? 'Saving…' : 'Save changes'}
             </Button>
             <Button

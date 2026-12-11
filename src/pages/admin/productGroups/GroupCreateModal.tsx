@@ -131,7 +131,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} disabled={submitting}>
+          <Button variant="accent" onClick={form.handleSubmit(onSubmit)} loading={submitting}>
             {submitting ? 'Creating…' : 'Create Product'}
           </Button>
         </>
@@ -167,7 +167,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
         </div>
         <FormField label="Category" required error={form.formState.errors.categoryId?.message}>
           <select
-            className="w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-900 text-sm transition focus:bg-cream-50 focus:border-ink-900/40 focus:ring-2 focus:ring-ink-900/5"
+            className="w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-650 text-sm transition focus:bg-cream-50 focus:border-ink-900/40 focus:ring-2 focus:ring-ink-900/5"
             {...form.register('categoryId')}
           >
             <option value="">— Pick a category —</option>
@@ -234,7 +234,7 @@ export function GroupCreateModal({ open, onClose }: GroupCreateModalProps) {
                       style={{ accentColor: 'var(--accent)' }}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-ink-900 truncate">{c.name}</div>
+                      <div className="text-sm font-medium text-ink-650 truncate">{c.name}</div>
                       <div className="text-xs text-ink-500 font-mono truncate">
                         {c.slug} · {c.value_type}
                       </div>

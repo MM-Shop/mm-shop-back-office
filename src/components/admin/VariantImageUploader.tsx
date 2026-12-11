@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent, type ChangeEvent } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import {
   useDeleteProductImageMutation,
@@ -31,7 +32,10 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
   const imagesQ = useListProductImagesQuery(productId);
   const [uploadMut, uploadState] = useUploadProductImagesMutation();
   const [deleteMut] = useDeleteProductImageMutation();
-  const [reorderMut] = useReorderProductImagesMutation();
+  const [reorderMut, reorderState] = useReorderProductImagesMutation();
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set());
+  const uploading = uploadState.isLoading;
+  const reordering = reorderState.isLoading;
 
   const images = imagesQ.data ?? [];
   const remaining = MAX_IMAGES - images.length;
@@ -76,6 +80,7 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
   }
 
   function onPickClick() {
+    if (uploading) return;
     fileInputRef.current?.click();
   }
 
@@ -95,16 +100,24 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragActive(false);
+    if (uploading) return;
     const files = Array.from(e.dataTransfer.files ?? []);
     void handleFiles(files);
   }
 
   async function onDelete(image: ProductImage) {
+    setDeletingIds((prev) => new Set(prev).add(image.id));
     try {
       await deleteMut({ productId, groupId, imageId: image.id }).unwrap();
       toast('Image removed.', 'ok');
     } catch {
       toast('Couldn’t delete the image.', 'err');
+    } finally {
+      setDeletingIds((prev) => {
+        const s = new Set(prev);
+        s.delete(image.id);
+        return s;
+      });
     }
   }
 
@@ -117,7 +130,7 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
   }
   async function onTileDrop(e: DragEvent<HTMLDivElement>, targetId: string) {
     e.preventDefault();
-    if (!draggingId || draggingId === targetId) return;
+    if (reordering || !draggingId || draggingId === targetId) return;
     const ids = images.map((i) => i.id);
     const fromIdx = ids.indexOf(draggingId);
     const toIdx = ids.indexOf(targetId);
@@ -151,7 +164,9 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
             ? 'border-accent bg-accent-50'
             : 'border-cream-300 hover:border-cream-400 bg-cream-100/40',
           remaining <= 0 && 'opacity-60 cursor-not-allowed pointer-events-none',
+          uploading && 'opacity-60 cursor-wait pointer-events-none',
         )}
+        aria-busy={uploading || undefined}
       >
         <input
           ref={fileInputRef}
@@ -161,9 +176,13 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
           className="hidden"
           onChange={onInputChange}
         />
-        <Icon name="plus" size={20} className="text-ink-500 mb-2" />
+        {uploading ? (
+          <Spinner size={20} className="text-ink-500 mb-2" />
+        ) : (
+          <Icon name="plus" size={20} className="text-ink-500 mb-2" />
+        )}
         <div className="text-sm font-medium text-ink-800">
-          Drop images here or click to browse
+          {uploading ? 'Uploading…' : 'Drop images here or click to browse'}
         </div>
         <div className="text-xs text-ink-500 mt-1">
           PNG, JPEG, or WebP · up to 5 MB each · {remaining} of {MAX_IMAGES} slot
@@ -179,16 +198,19 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
         </div>
       ) : images.length > 0 ? (
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-          {images.map((img, idx) => (
+          {images.map((img, idx) => {
+            const deleting = deletingIds.has(img.id);
+            return (
             <div
               key={img.id}
-              draggable
+              draggable={!reordering && !deleting}
               onDragStart={() => onTileDragStart(img.id)}
               onDragOver={onTileDragOver}
               onDrop={(e) => onTileDrop(e, img.id)}
               className={cn(
-                'group relative aspect-square rounded-xl overflow-hidden border bg-cream-100 cursor-grab active:cursor-grabbing',
-                draggingId === img.id ? 'opacity-40' : 'opacity-100',
+                'group relative aspect-square rounded-xl overflow-hidden border bg-cream-100',
+                reordering || deleting ? 'cursor-wait' : 'cursor-grab active:cursor-grabbing',
+                draggingId === img.id || deleting ? 'opacity-40' : 'opacity-100',
                 idx === 0 ? 'border-accent' : 'border-cream-200',
               )}
               title={idx === 0 ? 'Primary image (drag to reorder)' : 'Drag to reorder'}
@@ -209,18 +231,26 @@ export function VariantImageUploader({ productId, groupId }: VariantImageUploade
                   e.stopPropagation();
                   void onDelete(img);
                 }}
-                className="absolute top-1 right-1 h-7 w-7 grid place-items-center rounded-lg bg-cream-50/90 text-red-600 opacity-0 group-hover:opacity-100 transition"
+                disabled={deleting}
+                aria-busy={deleting || undefined}
+                className={cn(
+                  'absolute top-1 right-1 h-7 w-7 grid place-items-center rounded-lg bg-cream-50/90 text-red-600 transition',
+                  deleting ? 'opacity-100 cursor-wait' : 'opacity-0 group-hover:opacity-100',
+                )}
                 aria-label="Remove image"
               >
-                <Icon name="trash" size={14} />
+                {deleting ? <Spinner size={14} /> : <Icon name="trash" size={14} />}
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : null}
 
-      {uploadState.isLoading && (
-        <div className="text-xs text-ink-500">Uploading…</div>
+      {reordering && (
+        <div className="flex items-center gap-2 text-xs text-ink-500">
+          <Spinner size={12} /> Saving order…
+        </div>
       )}
     </div>
   );
