@@ -276,7 +276,7 @@ export default function ProductGroupEditPage() {
               </div>
               <FormField label="Category" required error={form.formState.errors.categoryId?.message}>
                 <select
-                  className="w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-900 text-sm transition focus:bg-cream-50 focus:border-ink-900/40 focus:ring-2 focus:ring-ink-900/5"
+                  className="w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-650 text-sm transition focus:bg-cream-50 focus:border-ink-900/40 focus:ring-2 focus:ring-ink-900/5"
                   {...form.register('categoryId')}
                 >
                   {flatCats.map((c) => (
@@ -371,7 +371,7 @@ export default function ProductGroupEditPage() {
                         style={{ accentColor: 'var(--accent)' }}
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-ink-900 truncate">{c.name}</div>
+                        <div className="text-sm font-medium text-ink-650 truncate">{c.name}</div>
                         <div className="text-xs text-ink-500 font-mono truncate">
                           {c.slug} · {c.value_type}
                         </div>
@@ -538,7 +538,7 @@ function Stat({
       <dd
         className={cn(
           'font-medium',
-          tone === 'warn' ? 'text-amber-700' : 'text-ink-900',
+          tone === 'warn' ? 'text-amber-700' : 'text-ink-650',
         )}
       >
         {value}

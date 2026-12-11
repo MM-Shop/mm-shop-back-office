@@ -14,7 +14,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       ref={ref}
       rows={rows}
       className={cn(
-        'w-full px-3 py-2 rounded-lg border bg-cream-50/60 text-ink-900 text-sm placeholder:text-ink-400 transition resize-y',
+        'w-full px-3 py-2 rounded-lg border bg-cream-50/60 text-ink-650 text-sm placeholder:text-ink-400 transition resize-y',
         error
           ? 'border-red-300 focus:border-red-500'
           : 'border-ink-900/12 focus:border-ink-900/40',

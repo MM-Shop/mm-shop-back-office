@@ -13,7 +13,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         className={cn(
-          'w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-900 text-sm appearance-none transition cursor-pointer',
+          'w-full h-10 pl-3 pr-9 rounded-lg border border-ink-900/12 bg-cream-50/60 text-ink-650 text-sm appearance-none transition cursor-pointer',
           'focus:bg-cream-50 focus:border-ink-900/40 focus:ring-2 focus:ring-ink-900/5',
           className,
         )}

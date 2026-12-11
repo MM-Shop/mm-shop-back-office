@@ -121,7 +121,7 @@ export default function CategoriesListPage() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="font-medium text-ink-900 truncate">{c.name}</div>
+                    <div className="font-medium text-ink-650 truncate">{c.name}</div>
                     <div className="text-xs text-ink-500 font-mono truncate">/{c.slug}</div>
                   </div>
                 </div>

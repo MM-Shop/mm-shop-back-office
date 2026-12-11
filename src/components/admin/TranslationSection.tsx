@@ -103,7 +103,7 @@ function LocaleCard({
             )}
           </div>
           {existing && (
-            <div className="text-sm text-ink-900 font-medium truncate">{existing.name}</div>
+            <div className="text-sm text-ink-650 font-medium truncate">{existing.name}</div>
           )}
           {existing?.description && (
             <div className="text-xs text-ink-500 mt-0.5 line-clamp-2">{existing.description}</div>

@@ -17,11 +17,11 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
         <Fragment key={`${item.label}-${i}`}>
           {i > 0 && <Icon name="chevron-right" size={14} className="text-ink-400" />}
           {item.to ? (
-            <Link to={item.to} className="hover:text-ink-900 transition">
+            <Link to={item.to} className="hover:text-ink-650 transition">
               {item.label}
             </Link>
           ) : (
-            <span className="text-ink-900" aria-current="page">
+            <span className="text-ink-650" aria-current="page">
               {item.label}
             </span>
           )}

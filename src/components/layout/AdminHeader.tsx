@@ -153,7 +153,7 @@ export function AdminHeader() {
                 className="absolute right-0 mt-2 min-w-48 rounded-xl bg-cream-50 border border-cream-200 shadow-card py-1 z-40"
               >
                 <div className="px-3 py-2 border-b border-cream-200">
-                  <div className="text-sm font-medium text-ink-900 truncate">
+                  <div className="text-sm font-medium text-ink-650 truncate">
                     {user?.displayName ?? 'Admin'}
                   </div>
                   <div className="text-xs text-ink-500 font-mono truncate">@{user?.username}</div>

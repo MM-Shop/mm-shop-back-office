@@ -63,7 +63,7 @@ export default function AdminUsersListPage() {
               header: 'Name',
               cell: (u) => (
                 <div className="min-w-0">
-                  <div className="font-medium text-ink-900 truncate">{u.displayName}</div>
+                  <div className="font-medium text-ink-650 truncate">{u.displayName}</div>
                   <div className="text-xs text-ink-500 font-mono truncate">@{u.username}</div>
                 </div>
               ),

@@ -6,6 +6,8 @@
   --color-ink-500: #7a6b5c;
   --color-ink-600: #5a4d40;
   --color-ink-700: #3d332a;
+  /* Main text colour: a softer dark grey between 700 and 600. */
+  --color-ink-650: #4b4035;
   --color-ink-800: #2a221c;
   --color-ink-900: #1a1410;
 
@@ -21,7 +23,9 @@
   --color-clay-600: #c4151b;
   --color-clay-700: #890e13;
 
-  --font-display: "DM Serif Display", ui-serif, Georgia, serif;
+  /* Fredoka has no Armenian glyphs; the browser picks Noto Sans Armenian
+     for those letters, so each script gets a matching bold sans. */
+  --font-display: "Fredoka", "Noto Sans Armenian", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
@@ -47,14 +51,14 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background: var(--color-cream-50);
-  color: var(--color-ink-900);
+  color: var(--color-ink-650);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
